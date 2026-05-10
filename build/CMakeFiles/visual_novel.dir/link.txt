@@ -1,3 +1,0 @@
-"C:\Program Files\CMake\bin\cmake.exe" -E rm -f CMakeFiles\visual_novel.dir/objects.a
-C:\Users\ACER\AppData\Local\msys64\ucrt64\bin\ar.exe qc CMakeFiles\visual_novel.dir/objects.a @CMakeFiles\visual_novel.dir\objects1.rsp
-C:\Users\ACER\AppData\Local\msys64\ucrt64\bin\c++.exe -Wl,--whole-archive CMakeFiles\visual_novel.dir/objects.a -Wl,--no-whole-archive -o visual_novel.exe -Wl,--out-implib,libvisual_novel.dll.a -Wl,--major-image-version,0,--minor-image-version,0 @CMakeFiles\visual_novel.dir\linkLibs.rsp
