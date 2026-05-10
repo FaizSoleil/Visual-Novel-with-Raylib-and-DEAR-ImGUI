@@ -1,4 +1,21 @@
-# This is supposed to be what complies the sqlite libs...
-# But I don't really get how to use it, to be honest...
+cmake_minimum_required(VERSION 3.16)
+project(VisualNovel)
 
-# We'll look up how to do these things, it's alright.
+set(CMAKE_CXX_STANDARD 17)
+
+add_library(sqlite3 STATIC
+    helper_lib/sqlite/sqlite3.c
+)
+target_include_directories(sqlite3 PUBLIC
+    helper_lib/sqlite
+)
+
+add_executable(visual_novel
+    src/main.cpp
+)
+
+target_link_libraries(visual_novel PRIVATE sqlite3)
+
+if(UNIX)
+    target_link_libraries(visual_novel PRIVATE dl pthread)
+endif()

@@ -1,0 +1,4 @@
+C:/Users/ACER/Documents/..school/struktur-data/praktikum/project-uas-strukdat-sfinae-raii/build/CMakeFiles/sqlite3.dir
+C:/Users/ACER/Documents/..school/struktur-data/praktikum/project-uas-strukdat-sfinae-raii/build/CMakeFiles/visual_novel.dir
+C:/Users/ACER/Documents/..school/struktur-data/praktikum/project-uas-strukdat-sfinae-raii/build/CMakeFiles/edit_cache.dir
+C:/Users/ACER/Documents/..school/struktur-data/praktikum/project-uas-strukdat-sfinae-raii/build/CMakeFiles/rebuild_cache.dir
