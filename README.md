@@ -24,13 +24,33 @@ Full Cheat Sheet: https://gist.github.com/qoomon/5dfcdf8eec66a051ecd85625518cfd1
 
 ### Pre-requisites
 
-make sure cmake 3.16 and mingw is installed
+make sure cmake 3.16 (at least, above works just fine) and mingw is installed
 ```
 cmake --version
 g++ --version
 ```
 
+### Installing Pre-requisites
+
+#### for Windows
+
+https://github.com/niXman/mingw-builds-binaries/releases
+https://cmake.org/download/ 
+
+
+#### for Linux or MacOS
+
+```
+# Debian/Ubuntu
+sudo apt install cmake g++ make
+
+# macOS
+brew install cmake
+```
+
 ### Building and Running
+
+#### for Windows
 
 Building
 ```
@@ -41,6 +61,19 @@ cmake --build build
 Running
 ```
 .\build\visual_novel.exe
+```
+
+#### for Linux or macOS
+Building
+```
+$ mkdir build && cd build
+$ cmake
+$ make
+```
+
+Running
+```
+$ ./visual_novel
 ```
 
 ## Latar Belakang
