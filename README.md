@@ -60,20 +60,20 @@ cmake --build build
 
 Running
 ```
-.\build\visual_novel.exe
+./build/visual_novel.exe
 ```
 
 #### for Linux or macOS
 Building
 ```
-$ mkdir build && cd build
-$ cmake
-$ make
+mkdir build && cd build
+cmake
+make
 ```
 
 Running
 ```
-$ ./visual_novel
+./build/visual_novel
 ```
 
 ## Latar Belakang
