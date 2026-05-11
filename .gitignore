@@ -1,5 +1,5 @@
-#vscode c++ local .json settings
-c_cpp_properties.json
+#vscode local .json settings
+.vscode/
 
 # SQLite database files
 *.db
