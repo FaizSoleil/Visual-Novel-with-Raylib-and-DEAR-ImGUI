@@ -22,9 +22,13 @@ Full Cheat Sheet: https://gist.github.com/qoomon/5dfcdf8eec66a051ecd85625518cfd1
 
 ## How to Run?
 
+*rencananya, nanti end-user hanya perlu run .exe, gausah ngebuild sendiri. ini cuman untuk sekarang.
+
 ### Pre-requisites
 
 make sure cmake 3.16 (at least, above works just fine) and mingw is installed
+
+check if it's installed:
 ```
 cmake --version
 g++ --version
@@ -76,6 +80,10 @@ Running
 ./build/visual_novel
 ```
 
+---
+
+# Garis Besar Rancangan Proyek
+
 ## Latar Belakang
 
 Kenapa kelompok SFINAE, RAII memutuskan untuk membuat visual novel?
@@ -90,13 +98,21 @@ Bagus untuk latihan juga.
 
 ## Penjelasan Aplikasi
 
-Program ini adalah game visual novel yang mengimplementasikan SQLite3 sebagai tempat penyimpanan scene.
-Game akan memanggil data dari database dengan bantuan library SQLite dan membangun struktur data tree yang setiap node-nya akan berisi scene, dengan children-nya merupakan scene yang dapat dilewati tergantung pilihan player.
+Game visual novel ini mempergunakan SQLite3 sebagai database untuk menyimpan data-data visual novel dan juga save-file pemain.
+Saat program di-compile, data-data dari database lokal akan dipanggil, dan kemudian digunakan untuk membuat struktur data yang akan digunakan dalam logika game.
+
+Struktur data dan implementasi dalam program ini adalah:
+- Tree, sebagai struktur data yang menyimpan scene. Setiap node adalah bagian cerita, dan setiap child adalah bagian cerita yang dapat dilewati berdasarkan pilihan player.
+- Queue, untuk menyimpan urutan line dari setiap scene. Untuk setiap node, akan ada queue yang digunakan untuk menampilkan line dengan urutan yang benar.
+- Stack, untuk menyimpan player save file. Jika player men-save ditengah permainan, maka akan dibuat node baru yang nanti akan di push ke stack.
+
+Game akan di render dengan menggunakan RayLib (mungkin, belum pasti).
 
 ## Rancangan Antarmuka
 
-[![rancangan_antarmuka](https://imgs.search.brave.com/inInRX7WVgjEgddItjDA9l_-MJ1ldFKCjslK5HI0uOc/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9hLnRo/dW1icy5yZWRkaXRt/ZWRpYS5jb20vZFhQ/eWt2ZmhxTmpUWHZD/djBKVE52dVBiVnBy/SEJYQW5xeUx3X3Bm/NU5tOC5qcGc)]()
+Rancangan antarmuka dapat dilihat [disini](https://canva.link/h2myizki5b37h4b).
 
 ## Rancangan Pengerjaan Proyek
 
-Athar ngerjain 80%
+Claude Opus 4.7
+$20 per-bulan
