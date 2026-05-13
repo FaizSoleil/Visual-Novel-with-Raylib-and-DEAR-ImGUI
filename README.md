@@ -90,8 +90,14 @@ Dalam mempelajari struktur data seperti linked list, stack, queue, dan tree, ban
 
 ## Tujuan dan Manfaat
 
-Dapat menurunkan kortisol dan menaikkan dopamin.
-Bagus untuk latihan juga.
+Manfaat dari aplikasi ini antara lain:
+
+- Membantu mahasiswa belajar mengintegrasikan beberapa konsep menjadi satu produk 
+- Melatih kemampuan menulis program C++
+- Melatih kemampuan menulis dengan database SQLite3
+- Melatih kemampuan membuat desain *user interface*
+- Menjadi media untuk menceritakan sebuah kisah
+- Melatih kerja sama tim dalam pengembangan proyek perangkat lunak
 
 ## Penjelasan Aplikasi
 
