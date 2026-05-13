@@ -22,7 +22,7 @@ Full Cheat Sheet: https://gist.github.com/qoomon/5dfcdf8eec66a051ecd85625518cfd1
 
 ## How to Run?
 
-*rencananya, nanti end-user hanya perlu run .exe, gausah ngebuild sendiri. ini cuman untuk sekarang.
+*rencananya, nanti end-user hanya perlu run .exe, gausah ngebuild sendiri. ini cuman untuk sekarang.*
 
 ### Pre-requisites
 
@@ -86,10 +86,7 @@ Running
 
 ## Latar Belakang
 
-Kenapa kelompok SFINAE, RAII memutuskan untuk membuat visual novel?
-Karena bosen. Mau main game.
-
-Makanya bikin game.
+Dalam mempelajari struktur data seperti linked list, stack, queue, dan tree, banyak orang sering kali merasa kesulitan. Hal tersebut dapat mencakup, tetapi tidak terbatas pada, kesulitan memahami struktur data, kesulitan mencari pengaplikasian dari struktur data yang abstrak, dan kesulitan mengintegrasikan beberapa konsep dalam satu program. Oleh karena itu, dilaksanakanlah proyek ini sebagai aparatus untuk membantu orang-orang dalam mempelajari pemrograman. Dengan adanya proyek pembuatan game, pelaku proyek akan belajar bagaimana cara mengintegrasikan banyak konsep, seperti database, struktur data, dan UI design, ke dalam satu program atau game. Selain itu, pembuatan proyek game dapat menjadi insentif agar pelaku proyek dapat lebih semangat dalam belajar. Terakhir, dalam proyek ini juga para pelaku proyek dapat membangun *soft skill* dalam bekerja sama satu dengan yang lain, hal tersebut tentu akan berguna di dunia kerja.
 
 ## Tujuan dan Manfaat
 
