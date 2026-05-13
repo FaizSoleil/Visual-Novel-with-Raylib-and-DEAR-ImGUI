@@ -126,5 +126,7 @@ Rancangan antarmuka interaktif dapat dilihat [disini](https://canva.link/h2myizk
 
 ## Rancangan Pengerjaan Proyek
 
-Claude Opus 4.7
-$20 per-bulan
+Pembagian tugas:
+- Database-related works (faiz)
+- Implementasi struktur data (athar)
+- Implementasi raylib (mardova)
