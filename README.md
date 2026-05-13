@@ -107,14 +107,14 @@ Game akan di render dengan menggunakan RayLib (mungkin, belum pasti).
 
 #### Database Design
 
-[![Entity Relationship Diagram](docs/database_design//erd.png)]
-[![Table](docs/database_design//tables.png)]
+![Entity Relationship Diagram](docs/database_design//erd.png)
+![Table](docs/database_design//tables.png)
 
 ## Rancangan Antarmuka
 
-[![main menu](docs/interface_design/main_menu.png)]
-[![load](docs/interface_design//load_menu.png)]
-[![gameplay](docs/interface_design/gameplay.png)]
+![main menu](docs/interface_design/main_menu.png)
+![load](docs/interface_design//load_menu.png)
+![gameplay](docs/interface_design/gameplay.png)
 
 Rancangan antarmuka dapat dilihat [disini](https://canva.link/h2myizki5b37h4b).
 
