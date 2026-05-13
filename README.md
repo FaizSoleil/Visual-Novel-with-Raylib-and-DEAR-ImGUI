@@ -104,7 +104,7 @@ Saat program di-compile, data-data dari database lokal akan dipanggil, dan kemud
 Struktur data dan implementasi dalam program ini adalah:
 - Tree, sebagai struktur data yang menyimpan scene. Setiap node adalah bagian cerita, dan setiap child adalah bagian cerita yang dapat dilewati berdasarkan pilihan player.
 - Queue, untuk menyimpan urutan line dari setiap scene. Untuk setiap node, akan ada queue yang digunakan untuk menampilkan line dengan urutan yang benar.
-- Stack, untuk menyimpan player save file. Jika player men-save ditengah permainan, maka akan dibuat node baru yang nanti akan di push ke stack.
+- Stack, untuk menyimpan data pemain pada tiap awal node/ scene. Datum akan di push ke stack agar player bisa backtrack jika diinginkan.
 
 Game akan di render dengan menggunakan RayLib (mungkin, belum pasti).
 
