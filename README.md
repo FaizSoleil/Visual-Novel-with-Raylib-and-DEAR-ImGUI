@@ -84,6 +84,12 @@ Running
 
 # Garis Besar Rancangan Proyek
 
+## SFINAE, RAII 
+Anggota:
+- Muhammad Athar Alfarisi - 140810250005
+- Muhammad Faiz Hariy Nugroho - 140810250029
+- Khaled Meshaal Ahmadinejad Mujaddid Thariq Mardova Fadhilah - 140810250056
+
 ## Latar Belakang
 
 Dalam mempelajari struktur data seperti linked list, stack, queue, dan tree, banyak orang sering kali merasa kesulitan. Hal tersebut dapat mencakup, tetapi tidak terbatas pada, kesulitan memahami struktur data, kesulitan mencari pengaplikasian dari struktur data yang abstrak, dan kesulitan mengintegrasikan beberapa konsep dalam satu program. Oleh karena itu, dilaksanakanlah proyek ini sebagai aparatus untuk membantu orang-orang dalam mempelajari pemrograman. Dengan adanya proyek pembuatan game, pelaku proyek akan belajar bagaimana cara mengintegrasikan banyak konsep, seperti database, struktur data, dan UI design, ke dalam satu program atau game. Selain itu, pembuatan proyek game dapat menjadi insentif agar pelaku proyek dapat lebih semangat dalam belajar. Terakhir, dalam proyek ini juga para pelaku proyek dapat membangun *soft skill* dalam bekerja sama satu dengan yang lain, hal tersebut tentu akan berguna di dunia kerja.
