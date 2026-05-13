@@ -116,7 +116,7 @@ Game akan di render dengan menggunakan RayLib (mungkin, belum pasti).
 ![load](docs/interface_design//load_menu.png)
 ![gameplay](docs/interface_design/gameplay.png)
 
-Rancangan antarmuka dapat dilihat [disini](https://canva.link/h2myizki5b37h4b).
+Rancangan antarmuka interaktif dapat dilihat [disini](https://canva.link/h2myizki5b37h4b).
 
 ## Rancangan Pengerjaan Proyek
 
