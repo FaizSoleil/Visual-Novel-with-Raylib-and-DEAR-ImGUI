@@ -2,79 +2,71 @@
 #include "sqlite3.h"
 #include "../include/db_operations.hpp"
 
-
-int createDatabase(const char* directory)
+int openDatabase(const char* directory, sqlite3** DB)   // Open a connection to a database and activates foreign key for the database. If the database doesn't exist, create it. Call this in every function that affects the DB.
 {
-    sqlite3* DB;
-    int exist = 0;
+    int status = sqlite3_open(directory, DB);
 
-    exist = sqlite3_open(directory, &DB);
-
-    if (exist != SQLITE_OK) {
-        std::cerr << "Can't open database: " << sqlite3_errmsg(DB) << "\n";
-        sqlite3_close(DB); 
-        return exist;
+    if (status != SQLITE_OK) {
+        std::cerr << "Can't open database: " << sqlite3_errmsg(*DB) << "\n";
+        return status;
     }
 
     char* error_message;
-    sqlite3_exec(DB, "PRAGMA foreign_keys = ON;", NULL, 0, &error_message);
+    sqlite3_exec(*DB, "PRAGMA foreign_keys = ON;", NULL, 0, &error_message);
     sqlite3_free(error_message);
 
-    sqlite3_close(DB);
     return SQLITE_OK;
 }
 
 int createTable(const char* directory, std::string query)
 {
     sqlite3* DB;
+    
+    if (openDatabase(directory, &DB) != SQLITE_OK)
+        return -1;
 
     try
     {
-        int exit = 0;
-        exit = sqlite3_open(directory, &DB);
-
+        int status = 0;
 
         char* error_message;
-        exit = sqlite3_exec(DB, query.c_str(), NULL, 0, &error_message);
+        status = sqlite3_exec(DB, query.c_str(), NULL, 0, &error_message);
 
-        if (exit != SQLITE_OK)
+        if (status != SQLITE_OK)
         {
             std::cerr << "Error create table\n";
             sqlite3_free(error_message);
         }
         else
             std::cout << "Table created successfully\n";
-        
-        sqlite3_close(DB);
     }
     catch (const std::exception & e)
     {
         std::cerr << e.what();
     }
 
+    sqlite3_close(DB);
     return 0;
 }
 
-int insertData(const char* directory)
+int insertData(const char* directory, std::string query)
 {
     sqlite3* DB;
     char* messageError;
 
-    int exit = sqlite3_open(directory, &DB);
+    if (openDatabase(directory, &DB) != SQLITE_OK)
+        return -1;
 
-    std::string sql = "INSERT INTO "; // command here
-
-    exit = sqlite3_exec(DB, sql.c_str(), NULL, 0, &messageError);
-    if (exit != SQLITE_OK)
+    int status = sqlite3_exec(DB, query.c_str(), NULL, 0, &messageError);
+    if (status != SQLITE_OK)
     {
         std::cerr << "Error insert!\n";
         sqlite3_free(messageError);
     }
     else
-    {
-        std::cout << "Table created successfully!\n";
-    }
+        std::cout << "Inserted row successfully!\n";
 
+    sqlite3_close(DB);
     return 0;
 }
 
