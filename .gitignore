@@ -2,7 +2,7 @@
 .vscode/
 
 # SQLite database files
-*.db
+# *.db
 *.sqlite
 *.sqlite3
 
