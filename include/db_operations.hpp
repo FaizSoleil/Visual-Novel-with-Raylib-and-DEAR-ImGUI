@@ -1,4 +1,4 @@
-#pragma once\
+#pragma once
 
 // This is left like this for now. Relevant functions will be added later.
 
