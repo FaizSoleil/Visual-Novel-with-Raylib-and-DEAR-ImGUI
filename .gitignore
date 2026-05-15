@@ -6,6 +6,9 @@
 *.sqlite
 *.sqlite3
 
+# ImGUI files
+imgui.ini
+
 # C++ gitignore template
 # Prerequisites
 *.d
@@ -31,7 +34,6 @@
 *.dylib
 *.dll
 .so.
-
 
 # Fortran module files
 *.mod
