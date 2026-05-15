@@ -21,29 +21,19 @@ int openDatabase(const char* directory, sqlite3** DB)   // Open a connection to 
 int createTable(const char* directory, std::string query)
 {
     sqlite3* DB;
+    char* messageError;
     
     if (openDatabase(directory, &DB) != SQLITE_OK)
         return -1;
 
-    try
+    int status = sqlite3_exec(DB, query.c_str(), NULL, 0, &messageError);
+    if (status != SQLITE_OK)
     {
-        int status = 0;
-
-        char* error_message;
-        status = sqlite3_exec(DB, query.c_str(), NULL, 0, &error_message);
-
-        if (status != SQLITE_OK)
-        {
-            std::cerr << "Error create table\n";
-            sqlite3_free(error_message);
-        }
-        else
-            std::cout << "Table created successfully\n";
+        std::cerr << "Error insert!\n";
+        sqlite3_free(messageError);
     }
-    catch (const std::exception & e)
-    {
-        std::cerr << e.what();
-    }
+    else
+        std::cout << "Inserted row successfully!\n";
 
     sqlite3_close(DB);
     return 0;
