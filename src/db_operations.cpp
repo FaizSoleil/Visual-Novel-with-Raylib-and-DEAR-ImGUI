@@ -11,7 +11,7 @@ int openDatabase(const char* directory, sqlite3** DB)   // Open a connection to 
         return status;
     }
 
-    char* error_message;
+    char* error_message = nullptr;
     sqlite3_exec(*DB, "PRAGMA foreign_keys = ON;", NULL, 0, &error_message);
     sqlite3_free(error_message);
 
@@ -21,7 +21,7 @@ int openDatabase(const char* directory, sqlite3** DB)   // Open a connection to 
 int createTable(const char* directory, std::string query)
 {
     sqlite3* DB;
-    char* messageError;
+    char* messageError = nullptr;
     
     if (openDatabase(directory, &DB) != SQLITE_OK)
         return -1;
@@ -42,7 +42,7 @@ int createTable(const char* directory, std::string query)
 int insertData(const char* directory, std::string query)
 {
     sqlite3* DB;
-    char* messageError;
+    char* messageError = nullptr;
 
     if (openDatabase(directory, &DB) != SQLITE_OK)
         return -1;
