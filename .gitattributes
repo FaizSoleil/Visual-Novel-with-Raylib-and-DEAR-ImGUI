@@ -1,0 +1,5 @@
+# this is to ignore the very large sqlite3 library (almost 300k lines!)
+# so our repo won't show "100% C"
+# just a small aesthetical decision, i hope no one minds
+
+helper_lib linguist-vendored = true
