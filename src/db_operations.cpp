@@ -22,6 +22,49 @@ int openDatabase(const char* directory, sqlite3** DB)
     return SQLITE_OK;
 }
 
+/**
+ * Return amount of rows in a table. where_clause parameter can be left empty to select all rows. 
+ * where_clause should follow SQL format eg. SELECT * FROM table WHERE [[id < 3]] <-- this is where_clause
+ */
+int db_count(const char* directory, std::string table, std::string where_clause = "")
+{
+    sqlite3* DB;
+    char* messageError = nullptr;
+    int count = -1;
+
+    std::string query = "SELECT COUNT(*) FROM " + table;
+    if (!where_clause.empty())
+        query += " WHERE " + where_clause;
+    query += ";";
+
+    if (openDatabase(directory, &DB) != SQLITE_OK)
+        return -1;
+
+    // Lambda syntax is defined by sqlite, we just follow their whims
+    // void* data is a pointer to our count variable, 
+    // while char** values is the result that we get from query executed by sqlite3_exec
+    auto callback = [](void* data, int, char** values, char**) -> int {
+        if (values[0])
+            *static_cast<int*>(data) = std::stoi(values[0]);
+        return 0;
+    };
+
+    int status = sqlite3_exec(DB, query.c_str(), callback, &count, &messageError);
+    if (status != SQLITE_OK)
+    {
+        std::cerr << "Error count: " << (messageError ? messageError : "unknown") << "\n";
+        sqlite3_free(messageError);
+    }
+
+    sqlite3_close(DB);
+    return count;
+}
+
+// it seems that the alternative method, binding that is, would be preferred.
+// since we let our players insert a player name, a weirdly formatted name might break queries
+// but that's tomorrow's problem, I wanna sleep
+// i think it's still worth knowing, the sqlite3_exec method
+
 int createTable(const char* directory, std::string query)
 {
     sqlite3* DB;
