@@ -3,7 +3,7 @@
 #include "../include/db_operations.hpp"
 
 /***
- * Open a connection to a database, if it doesn't exist, create it. Activates foreign key for the database. 
+ * Open a connection to a database, if it doesn't exist, create it. Activates foreign key for the database.
  * Call this everywhere that affects DB. 
  */ 
 int openDatabase(const char* directory, sqlite3** DB)   
