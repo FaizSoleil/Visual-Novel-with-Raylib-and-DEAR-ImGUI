@@ -22,10 +22,9 @@ int openDatabase(const char* directory, sqlite3** DB)
     return SQLITE_OK;
 }
 
-/**
- * Return amount of rows in a table. where_clause parameter can be left empty to select all rows. 
- * where_clause should follow SQL format eg. SELECT * FROM table WHERE [[id < 3]] <-- this is where_clause
- */
+
+// Return amount of rows in a table. where_clause parameter can be left empty to select all rows. 
+// where_clause should follow SQL format eg. SELECT * FROM table WHERE [[id < 3]] <-- this is where_clause
 int db_count(const char* directory, std::string table, std::string where_clause = "")
 {
     sqlite3* DB;
@@ -86,7 +85,40 @@ int createTable(const char* directory, std::string query)
     return 0;
 }
 
-int insertData(const char* directory, std::string query)
+// for inserting data into specified table
+// format of 'values' param is eg. "('id001', 'scene_forest', 3)"
+int insertData(const char* directory, std::string table, std::string values)
+{
+    sqlite3* DB;
+    sqlite3_stmt* stmt = nullptr;
+
+    std::string query = "INSERT INTO " + table + " VALUES " + values + ";";
+
+    if (openDatabase(directory, &DB) != SQLITE_OK)
+        return -1;
+
+    if (sqlite3_prepare_v2(DB, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
+    {
+        std::cerr << "Error prepare: " << sqlite3_errmsg(DB) << "\n";
+        sqlite3_close(DB);
+        return -1;
+    }
+
+    int status = sqlite3_step(stmt);
+    if (status != SQLITE_DONE)
+        std::cerr << "Error insert: " << sqlite3_errmsg(DB) << "\n";
+    else
+        std::cout << "Inserted into " << table << " successfully!\n";
+
+    sqlite3_finalize(stmt);
+    sqlite3_close(DB);
+    
+    return status == SQLITE_DONE ? 0 : -1;
+}
+
+// Delete all rows in a table
+// SQLite3 has no truncate query, so this is the equivalent
+int db_truncate(const char* directory, std::string table)
 {
     sqlite3* DB;
     char* messageError = nullptr;
@@ -94,16 +126,47 @@ int insertData(const char* directory, std::string query)
     if (openDatabase(directory, &DB) != SQLITE_OK)
         return -1;
 
+    std::string query = "DELETE FROM " + table + ";";
     int status = sqlite3_exec(DB, query.c_str(), NULL, 0, &messageError);
     if (status != SQLITE_OK)
     {
-        std::cerr << "Error insert!\n";
+        std::cerr << "Error truncate: " << (messageError ? messageError : "unknown") << "\n";
         sqlite3_free(messageError);
+        sqlite3_close(DB);
+        return -1;
     }
-    else
-        std::cout << "Inserted row successfully!\n";
 
+    std::string reset = "DELETE FROM sqlite_sequence WHERE name='" + table + "';";
+    sqlite3_exec(DB, reset.c_str(), NULL, 0, nullptr);
+
+    std::cout << "Table " << table << " truncated.\n";
     sqlite3_close(DB);
+    return 0;
+}
+
+// used one time to initialize test tables
+int insertData_VN_test(const char* directory)
+{
+    std::string insert_scene_test, insert_line_test, insert_choice_test;
+
+    insert_scene_test = "('scn001', 'scene_test_1', '../assets/img/test_1.png'),"
+                        "('scn002', 'scene_test_2', '../assets/img/test_2.png'),"
+                        "('scn003', 'scene_test_3', '../assets/img/test_3.png')";
+
+    insert_line_test = "('ln001', 'line_test_1', 'scn001', 1, 'Maman died today. Or maybe it was yesterday.'),"
+                       "('ln002', 'line_test_2', 'scn001', 2, 'I got a telegram from home: Mother deceased. Funeral tomorrow. Faithfully yours.'),"
+                       "('ln003', 'line_test_3', 'scn001', 3, 'That doesn't, mean anything. Maybe it was yesterday.'),"
+                       "('ln004', 'line_test_4', 'scn002', 1, 'Have you ever seen a stuffed genius?'),"
+                       "('ln005', 'line_test_5', 'scn002', 2, 'I am happy. At a time like this, even love is pleasant.'),"
+                       "('ln006', 'line_test_6', 'scn003', 1, 'As GREGOR SAMSA awoke one morning from uneasy dream he found himself transformed in his bed into a gigantic insect.'),"
+                       "('ln007', 'line_test_7', 'scn003', 2, 'He was lying on his hard, as it were armor-plated, back.')";
+    
+    insert_choice_test = "('chc001', 'scn001', 'scn002', 'The Wings'),"
+                         "('chc002', 'scn001', 'scn003', 'Metamorphosis')";
+
+    insertData(directory, "Scene", insert_scene_test);
+    insertData(directory, "Line", insert_line_test);
+    insertData(directory, "Choice", insert_choice_test);
     return 0;
 }
 

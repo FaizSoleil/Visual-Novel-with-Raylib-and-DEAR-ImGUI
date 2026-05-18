@@ -1,6 +1,8 @@
 #include "raylib.h"
 #include "rlImGui.h"
 #include "imgui.h"
+#include "sqlite3.h"
+#include "../include/db_operations.hpp"
 
 // very basic demonstration of raylib and imgui
 
