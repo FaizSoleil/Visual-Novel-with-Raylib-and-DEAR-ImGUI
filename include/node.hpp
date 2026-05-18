@@ -3,8 +3,8 @@
 
 namespace dsa {
     class Node {
-        public:
-        int data;
+    public:
+        int data; //placeholder int
         Node* next;
         Node* prev;
 
