@@ -86,24 +86,42 @@ int createTable(const char* directory, std::string query)
     return 0;
 }
 
-int insertData(const char* directory, std::string query)
+// for inserting data into specified table
+// format of 'values' param is eg. "('id001', 'scene_forest', 3)"
+int insertData(const char* directory, std::string table, std::string values)
 {
     sqlite3* DB;
-    char* messageError = nullptr;
+    sqlite3_stmt* stmt = nullptr;
+
+    std::string query = "INSERT INTO " + table + " VALUES " + values + ";";
 
     if (openDatabase(directory, &DB) != SQLITE_OK)
         return -1;
 
-    int status = sqlite3_exec(DB, query.c_str(), NULL, 0, &messageError);
-    if (status != SQLITE_OK)
+    if (sqlite3_prepare_v2(DB, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
     {
-        std::cerr << "Error insert!\n";
-        sqlite3_free(messageError);
+        std::cerr << "Error prepare: " << sqlite3_errmsg(DB) << "\n";
+        sqlite3_close(DB);
+        return -1;
     }
-    else
-        std::cout << "Inserted row successfully!\n";
 
+    int status = sqlite3_step(stmt);
+    if (status != SQLITE_DONE)
+        std::cerr << "Error insert: " << sqlite3_errmsg(DB) << "\n";
+    else
+        std::cout << "Inserted into " << table << " successfully!\n";
+
+    sqlite3_finalize(stmt);
     sqlite3_close(DB);
+    
+    return status == SQLITE_DONE ? 0 : -1;
+}
+
+// used one time to initialize test tables
+int insertData_VN_test(const char* directory)
+{
+    
+
     return 0;
 }
 
