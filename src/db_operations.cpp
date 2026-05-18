@@ -117,10 +117,40 @@ int insertData(const char* directory, std::string table, std::string values)
     return status == SQLITE_DONE ? 0 : -1;
 }
 
+// Delete all rows in a table
+// SQLite3 has no truncate query, so this is the equivalent
+int db_truncate(const char* directory, std::string table)
+{
+    sqlite3* DB;
+    char* messageError = nullptr;
+
+    if (openDatabase(directory, &DB) != SQLITE_OK)
+        return -1;
+
+    std::string query = "DELETE FROM " + table + ";";
+    int status = sqlite3_exec(DB, query.c_str(), NULL, 0, &messageError);
+    if (status != SQLITE_OK)
+    {
+        std::cerr << "Error truncate: " << (messageError ? messageError : "unknown") << "\n";
+        sqlite3_free(messageError);
+        sqlite3_close(DB);
+        return -1;
+    }
+
+    std::string reset = "DELETE FROM sqlite_sequence WHERE name='" + table + "';";
+    sqlite3_exec(DB, reset.c_str(), NULL, 0, nullptr);
+
+    std::cout << "Table " << table << " truncated.\n";
+    sqlite3_close(DB);
+    return 0;
+}
+
 // used one time to initialize test tables
 int insertData_VN_test(const char* directory)
 {
-    
+    std::string insert_scene_test, insert_line_test, insert_choice_test;
+
+    insert_scene_test = "()";
 
     return 0;
 }
