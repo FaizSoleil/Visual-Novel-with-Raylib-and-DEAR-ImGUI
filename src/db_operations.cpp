@@ -148,6 +148,11 @@ int db_truncate(const char* directory, std::string table)
 int insertData_VN_test(const char* directory)
 {
     std::string insert_scene_test, insert_line_test, insert_choice_test;
+    
+    // truncate all tables for every insert, so there's no need to delete .db file every time
+    db_truncate(directory, "Scene");
+    db_truncate(directory, "Line");
+    db_truncate(directory, "Choice");
 
     insert_scene_test = "('scn001', 'scene_test_1', '../assets/img/test_1.png'),"
                         "('scn002', 'scene_test_2', '../assets/img/test_2.png'),"
