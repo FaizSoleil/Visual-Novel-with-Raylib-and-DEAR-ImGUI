@@ -153,13 +153,13 @@ int insertData_VN_test(const char* directory)
                         "('scn002', 'scene_test_2', '../assets/img/test_2.png'),"
                         "('scn003', 'scene_test_3', '../assets/img/test_3.png')";
 
-    insert_line_test = "('ln001', 'line_test_1', 'scn001', 1, 'Maman died today. Or maybe it was yesterday.'),"
-                       "('ln002', 'line_test_2', 'scn001', 2, 'I got a telegram from home: Mother deceased. Funeral tomorrow. Faithfully yours.'),"
-                       "('ln003', 'line_test_3', 'scn001', 3, 'That doesn't, mean anything. Maybe it was yesterday.'),"
-                       "('ln004', 'line_test_4', 'scn002', 1, 'Have you ever seen a stuffed genius?'),"
-                       "('ln005', 'line_test_5', 'scn002', 2, 'I am happy. At a time like this, even love is pleasant.'),"
-                       "('ln006', 'line_test_6', 'scn003', 1, 'As GREGOR SAMSA awoke one morning from uneasy dream he found himself transformed in his bed into a gigantic insect.'),"
-                       "('ln007', 'line_test_7', 'scn003', 2, 'He was lying on his hard, as it were armor-plated, back.')";
+    insert_line_test = "('ln001', 'scn001', 1, 'Maman died today. Or maybe it was yesterday.'),"
+                       "('ln002', 'scn001', 2, 'I got a telegram from home: Mother deceased. Funeral tomorrow. Faithfully yours.'),"
+                       "('ln003', 'scn001', 3, 'That doesn''t, mean anything. Maybe it was yesterday.'),"
+                       "('ln004', 'scn002', 1, 'Have you ever seen a stuffed genius?'),"
+                       "('ln005', 'scn002', 2, 'I am happy. At a time like this, even love is pleasant.'),"
+                       "('ln006', 'scn003', 1, 'As GREGOR SAMSA awoke one morning from uneasy dream he found himself transformed in his bed into a gigantic insect.'),"
+                       "('ln007', 'scn003', 2, 'He was lying on his hard, as it were armor-plated, back.')";
     
     insert_choice_test = "('chc001', 'scn001', 'scn002', 'The Wings'),"
                          "('chc002', 'scn001', 'scn003', 'Metamorphosis')";
