@@ -56,7 +56,8 @@ target_include_directories(sqlite3 PUBLIC
 )
 
 add_executable(visual_novel
-    src/db_operations.cpp    
+    src/db_operations.cpp
+    src/renderer.cpp
     src/main.cpp
 )
 
