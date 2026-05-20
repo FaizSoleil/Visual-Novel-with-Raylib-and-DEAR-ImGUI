@@ -14,7 +14,7 @@ namespace dsa
         ~Queue();
         bool isEmpty();
         void enqueue(Pointer& newPtr);
-        Pointer dequeue();
+        void dequeue();
         int peek();
         void print();
     };

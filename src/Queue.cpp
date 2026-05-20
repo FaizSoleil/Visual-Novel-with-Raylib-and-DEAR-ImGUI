@@ -22,48 +22,46 @@ namespace dsa
             last = newPtr;
         } else
         {
-            last->next = newPtr;
-            newPtr->prev = last;
+            last->setNext(newPtr);
             last = newPtr;
         }
     }
 
-    Pointer Queue::dequeue() {
+    void Queue::dequeue() {
         if (isEmpty())
         {
             std::cerr << "Queue sudah kosong." << std::endl; //Mungkin ganti try catch kalau niat nanti
-            return nullptr;
+            return;
         } else if (first == last) 
         {
-            Pointer hasil = first;
+            Pointer pDelete = first;
 
             first = nullptr;
             last = nullptr;
 
-            return hasil;
+            delete pDelete;
         } else
         {
-            Pointer hasil = first;
+            Pointer pDelete = first;
 
-            first = first->next;
-            first = first->prev->next = nullptr;
-            first->prev = nullptr;
+            first->getNext()->setPrev(nullptr);
+            first->setNext(nullptr);
 
-            return hasil;
+            delete pDelete;
         }
     }
 
     int Queue::peek() {
-        return first->data;
+        return first->getValue();
     }
 
     void Queue::print() {
         Pointer pTraverse = first;
         while (pTraverse != nullptr)
         {
-            std::cout << pTraverse->data << " ";
+            std::cout << pTraverse->getValue() << " ";
             
-            pTraverse = pTraverse->next;
+            pTraverse->setNext(pTraverse->getNext());
         }
     }
 }
