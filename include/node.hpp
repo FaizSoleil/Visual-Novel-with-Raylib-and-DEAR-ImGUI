@@ -3,16 +3,24 @@
 
 namespace dsa {
     class Node {
-    public:
+    private:
         int data; //placeholder int
         Node* next;
         Node* prev;
-
-        Node(int value) {
+    public:
+    
+        Node(int value = 0) { // default constructor
             data = value;
             next = nullptr;
             prev = nullptr;
         }
+
+        void setNext(const Pointer ptr) {next = ptr;}
+        Pointer getNext() const {return next;}
+        void setPrev(const Pointer ptr) {prev = ptr;}
+        Pointer getPrev() const {return prev;}
+        int getValue() const {return data;}
+        void setValue(const int value) {data = value;}
     };
 }
 
