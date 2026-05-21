@@ -46,7 +46,7 @@ static bool DrawDialogueBox(const std::vector<std::string>& lines, int W, int H)
 
     ImGui::SetNextWindowPos ({ padX, boxY }, ImGuiCond_Always);
     ImGui::SetNextWindowSize({ boxW, boxH }, ImGuiCond_Always);
-    ImGui::SetNextWindowBgAlpha(0.82f);
+    ImGui::SetNextWindowBgAlpha(1.0f);
 
     // sets the dialogue box window so it has these properties (self explanatory i'd say)
     ImGuiWindowFlags flags =
@@ -56,8 +56,8 @@ static bool DrawDialogueBox(const std::vector<std::string>& lines, int W, int H)
 
     ImGui::PushStyleVar  (ImGuiStyleVar_WindowRounding, 12.0f);
     ImGui::PushStyleVar  (ImGuiStyleVar_WindowPadding,  { 28.0f, 22.0f });
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, { 0.17f, 0.14f, 0.1f, 0.88f });
-    ImGui::PushStyleColor(ImGuiCol_Border,   { 0.55f,  0.45f,  0.32f,  0.6f  });
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, { 0.17f, 0.14f, 0.1f, 1.0f });
+    ImGui::PushStyleColor(ImGuiCol_Border,   { 0.55f,  0.45f,  0.32f,  1.0f  });
 
     ImGui::Begin("##dialogue", nullptr, flags);
 
@@ -92,9 +92,16 @@ int renderVisualNovel(
     if (!backgrounds.empty())
         LoadBackground(backgrounds[0]);
 
+    InitAudioDevice();
+    const char* fileMusic = "assets/music.mp3";
+    Music music = LoadMusicStream(fileMusic);
+    PlayMusicStream(music);
+
     // entire game loop will be here
     while (!WindowShouldClose())
     {
+        UpdateMusicStream(music);
+
         int W = GetScreenWidth();
         int H = GetScreenHeight();
 
@@ -135,6 +142,9 @@ int renderVisualNovel(
         rlImGuiEnd();
         EndDrawing();
     }
+
+    UnloadMusicStream(music);
+    CloseAudioDevice();
 
     if (currentBg.id != 0) UnloadTexture(currentBg);
     rlImGuiShutdown();
