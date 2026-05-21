@@ -4,9 +4,6 @@
 
 // This is left like this for now. Relevant functions will be added later.
 
-int createTable(const char* directory, std::string query);
-
-int insertData_VN_test(const char* directory);
-int createTableVN(const char* directory);
+int db_count(const char* directory, std::string table, std::string where_clause = "");
 
 #endif
