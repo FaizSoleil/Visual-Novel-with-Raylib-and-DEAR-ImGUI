@@ -85,7 +85,7 @@ Running
 # Garis Besar Rancangan Proyek
 
 ## SFINAE, RAII 
-Anggota:
+Anggota Tim:
 - Muhammad Athar Alfarisi - 140810250005
 - Muhammad Faiz Hariy Nugroho - 140810250029
 - Khaled Meshaal Ahmadinejad Mujaddid Thariq Mardova Fadhilah - 140810250056
