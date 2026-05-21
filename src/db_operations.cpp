@@ -2,10 +2,8 @@
 #include "sqlite3.h"
 #include "../include/db_operations.hpp"
 
-/***
- * Open a connection to a database, if it doesn't exist, create it. Activates foreign key for the database.
- * Call this everywhere that affects DB. 
- */ 
+// Open a connection to a database, if it doesn't exist, create it. Activates foreign key for the database.
+// Call this everywhere that affects DB. 
 int openDatabase(const char* directory, sqlite3** DB)   
 {
     int status = sqlite3_open(directory, DB);
