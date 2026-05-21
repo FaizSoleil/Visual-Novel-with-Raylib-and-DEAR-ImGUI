@@ -2,11 +2,9 @@
 #include "sqlite3.h"
 #include "../include/db_operations.hpp"
 
-/***
- * Open a connection to a database, if it doesn't exist, create it. Activates foreign key for the database.
- * Call this everywhere that affects DB. 
- */ 
-int openDatabase(const char* directory, sqlite3** DB)   
+// Open a connection to a database, if it doesn't exist, create it. Activates foreign key for the database.
+// Call this everywhere that affects DB. 
+static int openDatabase(const char* directory, sqlite3** DB)   
 {
     int status = sqlite3_open(directory, DB);
 
@@ -29,7 +27,7 @@ int db_count(const char* directory, std::string table, std::string where_clause 
 {
     sqlite3* DB;
     char* messageError = nullptr;
-    int count = -1;
+    int count = -1; 
 
     std::string query = "SELECT COUNT(*) FROM " + table;
     if (!where_clause.empty())
@@ -58,13 +56,14 @@ int db_count(const char* directory, std::string table, std::string where_clause 
     sqlite3_close(DB);
     return count;
 }
-
 // it seems that the alternative method, binding that is, would be preferred.
 // since we let our players insert a player name, a weirdly formatted name might break queries
 // but that's tomorrow's problem, I wanna sleep
 // i think it's still worth knowing, the sqlite3_exec method
 
-int createTable(const char* directory, std::string query)
+// create table
+// ideally only need to be called once for .db initialization
+static int createTable(const char* directory, std::string query)
 {
     sqlite3* DB;
     char* messageError = nullptr;
@@ -87,7 +86,7 @@ int createTable(const char* directory, std::string query)
 
 // for inserting data into specified table
 // format of 'values' param is eg. "('id001', 'scene_forest', 3)"
-int insertData(const char* directory, std::string table, std::string values)
+static int insertData(const char* directory, std::string table, std::string values)
 {
     sqlite3* DB;
     sqlite3_stmt* stmt = nullptr;
@@ -118,7 +117,7 @@ int insertData(const char* directory, std::string table, std::string values)
 
 // Delete all rows in a table
 // SQLite3 has no truncate query, so this is the equivalent
-int db_truncate(const char* directory, std::string table)
+static int db_truncate(const char* directory, std::string table)
 {
     sqlite3* DB;
     char* messageError = nullptr;
@@ -145,7 +144,7 @@ int db_truncate(const char* directory, std::string table)
 }
 
 // used one time to initialize test tables
-int insertData_VN_test(const char* directory)
+static int insertData_VN_test(const char* directory)
 {
     std::string insert_scene_test, insert_line_test, insert_choice_test;
     
@@ -176,7 +175,7 @@ int insertData_VN_test(const char* directory)
 }
 
 // used one time to initialize tables (hopefully)
-int createTableVN(const char* directory)
+static int createTable_VN(const char* directory)
 {
     std::string create_player, create_scene, create_line, create_save, create_choice;
 
