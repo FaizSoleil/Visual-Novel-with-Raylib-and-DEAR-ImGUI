@@ -100,6 +100,8 @@ int renderVisualNovel(
     // entire game loop will be here
     while (!WindowShouldClose())
     {
+        UpdateMusicStream(music);
+
         int W = GetScreenWidth();
         int H = GetScreenHeight();
 
