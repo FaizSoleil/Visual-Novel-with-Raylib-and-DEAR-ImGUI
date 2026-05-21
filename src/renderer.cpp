@@ -92,6 +92,11 @@ int renderVisualNovel(
     if (!backgrounds.empty())
         LoadBackground(backgrounds[0]);
 
+    InitAudioDevice();
+    const char* fileMusic = "assets/music.mp3";
+    Music music = LoadMusicStream(fileMusic);
+    PlayMusicStream(music);
+
     // entire game loop will be here
     while (!WindowShouldClose())
     {
@@ -135,6 +140,9 @@ int renderVisualNovel(
         rlImGuiEnd();
         EndDrawing();
     }
+
+    UnloadMusicStream(music);
+    CloseAudioDevice();
 
     if (currentBg.id != 0) UnloadTexture(currentBg);
     rlImGuiShutdown();
