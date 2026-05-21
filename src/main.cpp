@@ -1,6 +1,7 @@
 #include <string>
 #include <vector>
 #include "../include/renderer.hpp"
+#include "../include/db_operations.hpp"
 
 int main()
 {
