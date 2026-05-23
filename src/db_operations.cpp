@@ -23,7 +23,7 @@ static int openDatabase(const char* directory, sqlite3** DB)
 
 // Return amount of rows in a table. where_clause parameter can be left empty to select all rows. 
 // where_clause should follow SQL format eg. SELECT * FROM table WHERE [[id < 3]] <-- this is where_clause
-int db_count(const char* directory, std::string table, std::string where_clause = "")
+int db_count(const char* directory, std::string table, std::string where_clause /* = "" */)
 {
     sqlite3* DB;
     char* messageError = nullptr;
