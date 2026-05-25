@@ -59,6 +59,10 @@ add_executable(visual_novel
     src/db_operations.cpp
     src/renderer.cpp
     src/main.cpp
+
+    #data-structure
+    src/Queue.cpp
+    src/Stack.cpp
 )
 
 target_link_libraries(visual_novel PRIVATE sqlite3 raylib rlimgui)
