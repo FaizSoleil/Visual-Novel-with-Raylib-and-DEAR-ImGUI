@@ -152,3 +152,91 @@ int renderVisualNovel(
 
     return 0;
 }
+/*
+struct SceneTreeNode {
+    const char* scene_id; // for easy traversal testing
+    std::string / const char* background images;
+    LineQueue dialogues;
+    ChoiceVector choices;
+    std::vector<SceneTreeNode>* next_scenes;
+};
+*/
+
+/*
+
+*/
+
+/*
+int renderVisualNovel(
+                      const std::vector<std::vector<std::string>>& scenes,
+                      const std::vector<std::string>& backgrounds
+)
+{
+    InitWindow(1280, 720, "Dost thou know?");
+    SetTargetFPS(60);
+    rlImGuiSetup(true);
+
+    if (!backgrounds.empty())
+        LoadBackground(backgrounds[0]);
+
+    InitAudioDevice();
+    const char* fileMusic = "assets/music.mp3";
+    Music music = LoadMusicStream(fileMusic);
+    PlayMusicStream(music);
+
+    // entire game loop will be here
+    while (!WindowShouldClose())
+    {
+        UpdateMusicStream(music);
+
+        int W = GetScreenWidth();
+        int H = GetScreenHeight();
+
+        if (IsKeyPressed(KEY_F11))
+            ToggleBorderlessWindowed();
+
+        BeginDrawing();
+        ClearBackground(BLACK);
+
+        DrawBackground(W, H);
+
+        rlImGuiBegin();
+
+        const std::vector<std::string>& lines = scenes[currentScene];
+
+        bool advance = DrawDialogueBox(lines, W, H);
+
+        if (advance || IsKeyPressed(KEY_SPACE))
+        {
+            currentLine++;
+
+            // advances scene when no more lines
+            if (currentLine >= (int)lines.size())
+            {
+                currentLine = 0;
+                currentScene++;
+
+                // advances background when scene advances
+                if (currentScene < (int)backgrounds.size())
+                    LoadBackground(backgrounds[currentScene]);
+
+                // quit program when no more scenes
+                if (currentScene >= (int)scenes.size())
+                    break;
+            }
+        }
+
+        rlImGuiEnd();
+        EndDrawing();
+    }
+
+    UnloadMusicStream(music);
+    CloseAudioDevice();
+
+    if (currentBg.id != 0) UnloadTexture(currentBg);
+    rlImGuiShutdown();
+    CloseWindow();
+
+    return 0;
+}
+*/
