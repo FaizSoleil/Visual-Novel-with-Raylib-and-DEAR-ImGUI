@@ -125,7 +125,7 @@ static std::vector<std::vector<std::string>> db_select(
     const char* directory,
     std::string table,
     std::string columns,
-    std::string where_clause = ""
+    std::string where_clause
     )
 {
     sqlite3* DB;
