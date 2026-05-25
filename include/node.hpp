@@ -4,10 +4,10 @@
 namespace dsa {
     class Node {
     private:
-        int data; //placeholder int
         Node* next;
         Node* prev;
     public:
+        int data; //placeholder int
         Node(int value = 0) { // default constructor
             data = value;
             next = nullptr;
@@ -20,6 +20,7 @@ namespace dsa {
         Node* getPrev() const {return prev;}
         int getValue() const {return data;}
         void setValue(const int value) {data = value;}
+        Node* allocateNew() {Node* tempPointer = new dsa::Node; return tempPointer;}
     };
 }
 
