@@ -1,5 +1,5 @@
-#ifndef QUEUE_HPP
-#define QUEUE_HPP
+#ifndef STACK_HPP
+#define STACK_HPP
 #include "Node.hpp"
 
 namespace dsa
@@ -14,12 +14,10 @@ namespace dsa
         ~Stack();
         bool isEmpty();
         void push(Pointer& newPtr);
-        Pointer pop();
+        void pop();
         int peek();
         void print();
     };
-
-    using Pointer = Node*;
 }
 
 #endif

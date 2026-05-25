@@ -12,7 +12,7 @@ namespace dsa
     };
 
     bool Stack::isEmpty() {
-        return first;
+        return first == nullptr;
     }
 
     void Stack::push(Pointer& newPtr) {
@@ -22,48 +22,51 @@ namespace dsa
             last = newPtr;
         } else
         {
-            newPtr->next = first;
-            first->prev = newPtr;
+            newPtr->setNext(first);
+            first->setPrev(newPtr);
             first = newPtr;
         }
     }
 
-    Pointer Stack::pop() {
+    void Stack::pop() {
         if (isEmpty())
         {
             std::cerr << "Stack sudah kosong." << std::endl; //Mungkin ganti try catch kalau niat nanti
-            return nullptr;
+            return;
         } else if (first == last) 
         {
-            Pointer hasil = first;
+            Pointer pDelete = first;
 
             first = nullptr;
             last = nullptr;
 
-            return hasil;
+            delete pDelete;
         } else
         {
-            Pointer hasil = first;
+            Pointer pDelete = first;
 
-            first = first->next;
-            first = first->prev->next = nullptr;
-            first->prev = nullptr;
+            first = first->getNext();
+            first->getPrev()->setNext(nullptr);
+            first->setPrev(nullptr);
 
-            return hasil;
+            delete pDelete;
         }
     }
 
     int Stack::peek() {
-        return first->data;
+        return first->getValue();
     }
 
     void Stack::print() {
+        if (isEmpty()) std::cerr << "Stack kosong." << std::endl;
+
         Pointer pTraverse = first;
         while (pTraverse != nullptr)
         {
-            std::cout << pTraverse->data << " ";
+            std::cout << pTraverse->getValue() << " ";
             
-            pTraverse = pTraverse->next;
+            pTraverse = pTraverse->getNext();
         }
+        std::cout << std::endl;
     }
 }
