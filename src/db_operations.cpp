@@ -90,7 +90,7 @@ static std::vector<std::vector<std::string>> db_select(
     const char* directory,
     std::string table,
     std::string columns,
-    std::string where_clause
+    std::string where_clause = ""
     )
 {
     sqlite3* DB;
@@ -129,6 +129,37 @@ static std::vector<std::vector<std::string>> db_select(
     sqlite3_finalize(stmt);
     sqlite3_close(DB);
     return results;
+}
+
+// get all scenes from database and return it in the form
+// of vector of Scene, which is a struct ver. of database
+std::vector<Scene> getScenes(const char* dir, std::string where) 
+{
+    auto rows = db_select(dir, "Scene", "*");
+    std::vector<Scene> out;
+    for (auto& r : rows)
+        out.push_back({r[0], r[1], r[2]});
+    return out;
+}
+
+// same thing as getScenes but for Lines
+std::vector<Line> getLines(const char* dir, std::string where )
+{
+    auto rows = db_select(dir, "Line", "*");
+    std::vector<Line> out;
+    for (auto& r : rows)
+        out.push_back({r[0], r[1], std::stoi(r[2]), r[3]}); // immediately convert string to int for line_order column
+    return out;
+}
+
+// same thing as getChoice but for Choices
+std::vector<Choice> getChoice(const char* dir, std::string where)
+{
+    auto rows = db_select(dir, "Choice", "*");
+    std::vector<Choice> out;
+    for (auto& r : rows)
+        out.push_back({r[0], r[1], r[2], r[3]});
+    return out;
 }
 
 // for inserting data into specified table
