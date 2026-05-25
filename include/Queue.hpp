@@ -13,13 +13,11 @@ namespace dsa
         Queue();
         ~Queue();
         bool isEmpty();
-        void enqueue(Pointer& newPtr);
+        void enqueue(Pointer newPtr);
         void dequeue();
         int peek();
         void print();
     };
-
-    using Pointer = Node*;
 }
 
 #endif

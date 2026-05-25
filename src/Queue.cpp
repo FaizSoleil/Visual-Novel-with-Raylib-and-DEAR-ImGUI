@@ -12,10 +12,10 @@ namespace dsa
     };
 
     bool Queue::isEmpty() {
-        return first;
+        return (first == nullptr);
     }
 
-    void Queue::enqueue(Pointer& newPtr) {
+    void Queue::enqueue(Pointer newPtr) {
         if (isEmpty())
         {
             first = newPtr;
@@ -23,6 +23,7 @@ namespace dsa
         } else
         {
             last->setNext(newPtr);
+            newPtr->setPrev(last);
             last = newPtr;
         }
     }
@@ -44,24 +45,34 @@ namespace dsa
         {
             Pointer pDelete = first;
 
-            first->getNext()->setPrev(nullptr);
-            first->setNext(nullptr);
+            first = first->getNext();
+            first->getPrev()->setNext(nullptr);
+            first->setPrev(nullptr);
 
             delete pDelete;
         }
     }
 
     int Queue::peek() {
+        if (isEmpty())
+        {
+            std::cerr << "Queue is empty" << std::endl;
+            return -1;
+        }
+
         return first->getValue();
     }
 
     void Queue::print() {
+        if (isEmpty()) std::cerr << "Queue kosong." << std::endl;
+
         Pointer pTraverse = first;
         while (pTraverse != nullptr)
         {
             std::cout << pTraverse->getValue() << " ";
             
-            pTraverse->setNext(pTraverse->getNext());
+            pTraverse = pTraverse->getNext();
         }
+        std::cout << std::endl;
     }
 }
