@@ -22,8 +22,9 @@ struct Choice {
     std::string id, id_current_scene, id_next_scene, body_text;
 };
 
-// This is left like this for now. Relevant functions will be added later.
-
+std::vector<Scene> getScenes(const char* dir, std::string where = "");
+std::vector<Line> getLines(const char* dir, std::string where = "");
+std::vector<Choice> getChoice(const char* dir, std::string where = "");
 int db_count(const char* directory, std::string table, std::string where_clause = "");
 
 #endif
