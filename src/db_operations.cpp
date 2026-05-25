@@ -84,6 +84,53 @@ static int createTable(const char* directory, std::string query)
     return 0;
 }
 
+// SELECT * FROM Table, return rows in form of
+// vector of vectors of strings
+static std::vector<std::vector<std::string>> db_select(
+    const char* directory,
+    std::string table,
+    std::string columns,
+    std::string where_clause
+    )
+{
+    sqlite3* DB;
+    sqlite3_stmt* stmt = nullptr;
+    std::vector<std::vector<std::string>> results;
+
+    std::string query = "SELECT " + columns + " FROM " + table;
+    if (!where_clause.empty())
+        query += " WHERE " + where_clause;
+    query += ";";
+
+    if (openDatabase(directory, &DB) != SQLITE_OK)
+        return results;
+
+    if (sqlite3_prepare_v2(DB, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
+    {
+        std::cerr << "Error prepare select: " << sqlite3_errmsg(DB) << "\n";
+        sqlite3_close(DB);
+        return results;
+    }
+
+    int col_count = sqlite3_column_count(stmt);
+
+    while (sqlite3_step(stmt) == SQLITE_ROW)
+    {
+        std::vector<std::string> row;
+        for (int i = 0; i < col_count; i++)
+        {
+            // sqlite3_column_text returns NULL for SQL NULL values
+            const unsigned char* val = sqlite3_column_text(stmt, i);
+            row.push_back(val ? reinterpret_cast<const char*>(val) : "");
+        }
+        results.push_back(row);
+    }
+
+    sqlite3_finalize(stmt);
+    sqlite3_close(DB);
+    return results;
+}
+
 // for inserting data into specified table
 // format of 'values' param is eg. "('id001', 'scene_forest', 3)"
 static int insertData(const char* directory, std::string table, std::string values)
