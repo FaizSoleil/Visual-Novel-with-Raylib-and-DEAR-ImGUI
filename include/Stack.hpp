@@ -23,6 +23,7 @@ namespace dsa
     };
 
     class StackException : public std::runtime_error {
+    public:
         StackException(const std::string& msg)
             : std::runtime_error(msg)
         {}
