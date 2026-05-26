@@ -2,34 +2,51 @@
 #include "sqlite3.h"
 #include "../include/db_operations.hpp"
 
-/***
- * Open a connection to a database, if it doesn't exist, create it. Activates foreign key for the database.
- * Call this everywhere that affects DB. 
- */ 
-int openDatabase(const char* directory, sqlite3** DB)   
+static std::vector<std::vector<std::string>> db_select(const char* directory, std::string table, std::string columns, std::string where_clause = "");
+
+// get all scenes from database and return it in the form
+// of vector of Scene, which is a struct ver. of database
+using Database::Scene;
+using Database::Line;
+using Database::Choice;
+
+std::vector<Scene> Database::getScenes(const char* dir, std::string where) 
 {
-    int status = sqlite3_open(directory, DB);
-
-    if (status != SQLITE_OK) {
-        std::cerr << "Can't open database: " << sqlite3_errmsg(*DB) << "\n";
-        return status;
-    }
-
-    char* error_message = nullptr;
-    sqlite3_exec(*DB, "PRAGMA foreign_keys = ON;", NULL, 0, &error_message);
-    sqlite3_free(error_message);
-
-    return SQLITE_OK;
+    auto rows = db_select(dir, "Scene", "*");
+    std::vector<Scene> out;
+    for (auto& r : rows)
+        out.push_back({r[0], r[1], r[2]});
+    return out;
 }
 
+// same thing as getScenes but for Lines
+std::vector<Line> Database::getLines(const char* dir, std::string where )
+{
+    auto rows = db_select(dir, "Line", "*");
+    std::vector<Line> out;
+    for (auto& r : rows)
+        out.push_back({r[0], r[1], std::stoi(r[2]), r[3]}); // immediately convert string to int for line_order column
+    return out;
+}
 
+// same thing as getChoice but for Choices
+std::vector<Choice> Database::getChoice(const char* dir, std::string where)
+{
+    auto rows = db_select(dir, "Choice", "*");
+    std::vector<Choice> out;
+    for (auto& r : rows)
+        out.push_back({r[0], r[1], r[2], r[3]});
+    return out;
+}
+
+static int openDatabase(const char* directory, sqlite3** DB);
 // Return amount of rows in a table. where_clause parameter can be left empty to select all rows. 
 // where_clause should follow SQL format eg. SELECT * FROM table WHERE [[id < 3]] <-- this is where_clause
-int db_count(const char* directory, std::string table, std::string where_clause = "")
+int Database::db_count(const char* directory, std::string table, std::string where_clause /* = "" */)
 {
     sqlite3* DB;
     char* messageError = nullptr;
-    int count = -1;
+    int count = -1; 
 
     std::string query = "SELECT COUNT(*) FROM " + table;
     if (!where_clause.empty())
@@ -59,12 +76,32 @@ int db_count(const char* directory, std::string table, std::string where_clause 
     return count;
 }
 
+// Open a connection to a database, if it doesn't exist, create it. Activates foreign key for the database.
+// Call this everywhere that affects DB. 
+static int openDatabase(const char* directory, sqlite3** DB)   
+{
+    int status = sqlite3_open(directory, DB);
+
+    if (status != SQLITE_OK) {
+        std::cerr << "Can't open database: " << sqlite3_errmsg(*DB) << "\n";
+        return status;
+    }
+
+    char* error_message = nullptr;
+    sqlite3_exec(*DB, "PRAGMA foreign_keys = ON;", NULL, 0, &error_message);
+    sqlite3_free(error_message);
+
+    return SQLITE_OK;
+}
+
 // it seems that the alternative method, binding that is, would be preferred.
 // since we let our players insert a player name, a weirdly formatted name might break queries
 // but that's tomorrow's problem, I wanna sleep
 // i think it's still worth knowing, the sqlite3_exec method
 
-int createTable(const char* directory, std::string query)
+// create table
+// ideally only need to be called once for .db initialization
+static int createTable(const char* directory, std::string query)
 {
     sqlite3* DB;
     char* messageError = nullptr;
@@ -85,9 +122,56 @@ int createTable(const char* directory, std::string query)
     return 0;
 }
 
+// SELECT * FROM Table, return rows in form of
+// vector of vectors of strings
+static std::vector<std::vector<std::string>> db_select(
+    const char* directory,
+    std::string table,
+    std::string columns,
+    std::string where_clause
+    )
+{
+    sqlite3* DB;
+    sqlite3_stmt* stmt = nullptr;
+    std::vector<std::vector<std::string>> results;
+
+    std::string query = "SELECT " + columns + " FROM " + table;
+    if (!where_clause.empty())
+        query += " WHERE " + where_clause;
+    query += ";";
+
+    if (openDatabase(directory, &DB) != SQLITE_OK)
+        return results;
+
+    if (sqlite3_prepare_v2(DB, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
+    {
+        std::cerr << "Error prepare select: " << sqlite3_errmsg(DB) << "\n";
+        sqlite3_close(DB);
+        return results;
+    }
+
+    int col_count = sqlite3_column_count(stmt);
+
+    while (sqlite3_step(stmt) == SQLITE_ROW)
+    {
+        std::vector<std::string> row;
+        for (int i = 0; i < col_count; i++)
+        {
+            // sqlite3_column_text returns NULL for SQL NULL values
+            const unsigned char* val = sqlite3_column_text(stmt, i);
+            row.push_back(val ? reinterpret_cast<const char*>(val) : "");
+        }
+        results.push_back(row);
+    }
+
+    sqlite3_finalize(stmt);
+    sqlite3_close(DB);
+    return results;
+}
+
 // for inserting data into specified table
 // format of 'values' param is eg. "('id001', 'scene_forest', 3)"
-int insertData(const char* directory, std::string table, std::string values)
+static int insertData(const char* directory, std::string table, std::string values)
 {
     sqlite3* DB;
     sqlite3_stmt* stmt = nullptr;
@@ -118,7 +202,7 @@ int insertData(const char* directory, std::string table, std::string values)
 
 // Delete all rows in a table
 // SQLite3 has no truncate query, so this is the equivalent
-int db_truncate(const char* directory, std::string table)
+static int db_truncate(const char* directory, std::string table)
 {
     sqlite3* DB;
     char* messageError = nullptr;
@@ -145,7 +229,7 @@ int db_truncate(const char* directory, std::string table)
 }
 
 // used one time to initialize test tables
-int insertData_VN_test(const char* directory)
+static int insertData_VN_test(const char* directory)
 {
     std::string insert_scene_test, insert_line_test, insert_choice_test;
     
@@ -176,7 +260,7 @@ int insertData_VN_test(const char* directory)
 }
 
 // used one time to initialize tables (hopefully)
-int createTableVN(const char* directory)
+static int createTable_VN(const char* directory)
 {
     std::string create_player, create_scene, create_line, create_save, create_choice;
 
