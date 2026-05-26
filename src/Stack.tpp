@@ -50,7 +50,7 @@ namespace dsa
     void Stack<Data>::pop() {
         if (isEmpty())
         {
-            throw StackException("pop() called on an empty Stack.")
+            throw StackException("pop() called on an empty Stack.");
         } else if (first == last) 
         {
             Pointer<Data> pDelete = first;
