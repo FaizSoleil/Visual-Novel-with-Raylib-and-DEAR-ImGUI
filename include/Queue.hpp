@@ -1,23 +1,27 @@
 #ifndef QUEUE_HPP
 #define QUEUE_HPP
 #include "Node.hpp"
+#include <iostream>
 
 namespace dsa
 {
+    template <typename Data>
     class Queue
     {
     private:
-        Node* first;
-        Node* last;
+        Node<Data>* first;
+        Node<Data>* last;
     public:
         Queue();
         ~Queue();
         bool isEmpty();
-        void enqueue(Pointer newPtr);
+        void enqueue(Data newData);
         void dequeue();
-        int peek();
+        Data peek();
         void print();
     };
 }
+
+#include "../src/Queue.tpp"
 
 #endif
