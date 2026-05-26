@@ -18,7 +18,7 @@ static bool DrawDialogueBox(const std::vector<std::string>& lines, int W, int H)
 // takes scenes and backgrounds as vectors
 // purely for first iteration testing, doesn't even have choices
 // obviously subject to change later
-int renderVisualNovel(
+int Renderer::renderVisualNovel(
             const std::vector<std::vector<std::string>>& scenes,
             const std::vector<std::string>& backgrounds
 )
