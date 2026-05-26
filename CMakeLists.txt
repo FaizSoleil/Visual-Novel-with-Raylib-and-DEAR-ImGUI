@@ -55,7 +55,7 @@ target_include_directories(sqlite3 PUBLIC
     helper_lib/sqlite
 )
 
-add_executable(visual_novel
+add_executable(visual_novel # WIN32 # to not have console windows show up when running the .exe, add 'WIN32' next to 'visual_novel'. we still need it for now so it'll stay there 
     src/db_operations.cpp
     src/renderer.cpp
     src/main.cpp
