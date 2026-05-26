@@ -1,6 +1,10 @@
 #ifndef QUEUE_TPP
 #define QUEUE_TPP
 
+#ifdef __INTELLISENSE__
+#include "Queue.hpp"
+#endif //This here so the real-time error checker stops putting red squiggles error here.
+// DO NOT include "Queue.hpp" for real in this file. Circular include may happen.
 namespace dsa
 {
     template <typename Data>
