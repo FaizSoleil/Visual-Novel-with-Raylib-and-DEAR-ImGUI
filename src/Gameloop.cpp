@@ -4,237 +4,215 @@
 #include "raylib.h"
 #include "rlImGui.h"
 #include "imgui.h"
-#include "../include/renderer.hpp" // holy libraries..
+#include "../include/Gameloop.hpp"
+#include "../include/Display.hpp"
 
-// global variables to track dksmewql
-static Texture2D currentBg    = { 0 };
-static int       currentLine  = 0;
-static int       currentScene = 0;
+using namespace Display;
 
-static void LoadBackground(const std::string& path);
-static void DrawBackground(int W, int H);
-static bool DrawDialogueBox(const std::vector<std::string>& lines, int W, int H);
+namespace Gameloop {
 
-// takes scenes and backgrounds as vectors
-// purely for first iteration testing, doesn't even have choices
-// obviously subject to change later
-int Renderer::renderVisualNovel(
-            const std::vector<std::vector<std::string>>& scenes,
-            const std::vector<std::string>& backgrounds
-)
+// enums used by main game loop
+enum class AppState
 {
-        InitWindow(1280, 720, "Dost thou know?");
-        SetTargetFPS(60);
-        rlImGuiSetup(true);
-
-        if (!backgrounds.empty())
-                LoadBackground(backgrounds[0]);
-
-        InitAudioDevice();
-        const char* fileMusic = "assets/music.mp3";
-        Music music = LoadMusicStream(fileMusic);
-        PlayMusicStream(music);
-
-        // entire game loop will be here
-        while (!WindowShouldClose())
-        {
-                UpdateMusicStream(music);
-
-                int W = GetScreenWidth();
-                int H = GetScreenHeight();
-
-                if (IsKeyPressed(KEY_F11))
-                        ToggleBorderlessWindowed();
-
-                BeginDrawing();
-                ClearBackground(BLACK);
-
-                DrawBackground(W, H);
-
-                rlImGuiBegin();
-
-                const std::vector<std::string>& lines = scenes[currentScene];
-
-                bool advance = DrawDialogueBox(lines, W, H);
-
-                if (advance || IsKeyPressed(KEY_SPACE))
-                {
-                        currentLine++;
-
-                        // advances scene when no more lines
-                        if (currentLine >= (int)lines.size())
-                        {
-                                currentLine = 0;
-                                currentScene++;
-
-                                // advances background when scene advances
-                                if (currentScene < (int)backgrounds.size())
-                                        LoadBackground(backgrounds[currentScene]);
-
-                                // quit program when no more scenes
-                                if (currentScene >= (int)scenes.size())
-                                        break;
-                        }
-                }
-
-                rlImGuiEnd();
-                EndDrawing();
-        }
-
-        UnloadMusicStream(music);
-        CloseAudioDevice();
-
-        if (currentBg.id != 0) UnloadTexture(currentBg);
-        rlImGuiShutdown();
-        CloseWindow();
-
-        return 0;
-}
-
-// loads background image into currentBg
-static void LoadBackground(const std::string& path)
-{
-        if (currentBg.id != 0)
-                UnloadTexture(currentBg);
-
-        currentBg = LoadTexture(path.c_str());
-}
-
-// draw the background image according to current window size 
-static void DrawBackground(int W, int H)
-{
-        if (currentBg.id != 0)
-                DrawTexturePro(currentBg,
-                        { 0, 0, (float)currentBg.width, (float)currentBg.height },
-                        { 0, 0, (float)W, (float)H },
-                        { 0, 0 }, 0.0f, WHITE);
-        else
-                DrawRectangleGradientV(0, 0, W, H,
-                        { 20, 20, 40, 255 }, { 60, 30, 80, 255 });
-}
-
-// for drawing the dialogue boxes
-// it's a bit like html css, very long code for very simple effect
-static bool DrawDialogueBox(const std::vector<std::string>& lines, int W, int H)
-{
-        const float boxH = 200.0f;
-        const float padX = 40.0f;
-        const float boxY = (float)H - boxH - 20.0f;
-        const float boxW = (float)W - padX * 2.0f;
-
-        bool advanced = false;
-
-        ImGui::SetNextWindowPos ({ padX, boxY }, ImGuiCond_Always);
-        ImGui::SetNextWindowSize({ boxW, boxH }, ImGuiCond_Always);
-        ImGui::SetNextWindowBgAlpha(1.0f);
-
-        // sets the dialogue box window so it has these properties (self explanatory i'd say)
-        ImGuiWindowFlags flags =
-                ImGuiWindowFlags_NoTitleBar   | ImGuiWindowFlags_NoResize  |
-                ImGuiWindowFlags_NoMove       | ImGuiWindowFlags_NoScrollbar|
-                ImGuiWindowFlags_NoCollapse   | ImGuiWindowFlags_NoBringToFrontOnFocus;
-
-        ImGui::PushStyleVar  (ImGuiStyleVar_WindowRounding, 12.0f);
-        ImGui::PushStyleVar  (ImGuiStyleVar_WindowPadding,  { 28.0f, 22.0f });
-        ImGui::PushStyleColor(ImGuiCol_WindowBg, { 0.17f, 0.14f, 0.1f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_Border,   { 0.55f,  0.45f,  0.32f,  1.0f  });
-
-        ImGui::Begin("##dialogue", nullptr, flags);
-
-        ImGui::PushStyleColor(ImGuiCol_Text, { 0.94f, 0.88f, 0.78f, 1.0f });
-        ImGui::SetWindowFontScale(1.25f);
-        ImGui::TextWrapped("%s", lines[currentLine].c_str());
-        ImGui::SetWindowFontScale(1.0f);
-        ImGui::PopStyleColor();
-
-        if (ImGui::InvisibleButton("##advance", { (float)W, (float)H }))
-                advanced = true;
-
-        ImGui::End();
-        ImGui::PopStyleColor(2);
-        ImGui::PopStyleVar(2);
-
-        return advanced;
-}
-
-
-/*
-struct SceneTreeNode {
-    const char* scene_id; // for easy traversal testing
-    std::string / const char* background images;
-    LineQueue dialogues;
-    ChoiceVector choices;
-    std::vector<SceneTreeNode>* next_scenes;
+    MAIN_MENU,
+    NAME_ENTRY,
+    GAME_LOOP,
+    CREDITS,
 };
-*/
 
-/*
+static Scene* FindSceneById(Scene* root, const std::string& id);
+bool IsLastLine(const Scene* scene, int currentLine);
+bool SceneHasChoices(const Scene* scene);
 
-*/
-
-/*
-int renderVisualNovel(
-                      const std::vector<std::vector<std::string>>& scenes,
-                      const std::vector<std::string>& backgrounds
-)
+// Takes root scene of the story tree.
+// Owns the window lifetime. Returns the final PlayerSave
+// TODO: also takes savefile as parameter and returns multiple playersave
+// at the moment, the program is flawed since it can only save ONE player data at its runtime
+// also may be worth refactoring the code so it's a biit easier on the eyes. just look at the nested brackets!
+PlayerSave renderVisualNovel(Scene* rootScene)
 {
+    // initializating....
     InitWindow(1280, 720, "Dost thou know?");
     SetTargetFPS(60);
+
+    SetExitKey(KEY_NULL); // disable ESC closing the window, we handle quit ourselves
+
     rlImGuiSetup(true);
-
-    if (!backgrounds.empty())
-        LoadBackground(backgrounds[0]);
-
     InitAudioDevice();
-    const char* fileMusic = "assets/music.mp3";
-    Music music = LoadMusicStream(fileMusic);
-    PlayMusicStream(music);
 
-    // entire game loop will be here
+    Music music = LoadMusicStream("assets/music.mp3");
+    PlayMusicStream(music);    
+    LoadBackground("assets/img/test_bg_img.png");
+
+    // states checked during runtime
+    AppState   appState         = AppState::MAIN_MENU;
+    Scene*     activeScene      = nullptr;
+    PlayerSave playerSave       = {};
+    bool       hasSave          = 0; // to be implemented
+    bool       showQuitConfirm  = false;
+
+    static char nameBuffer[64] = {};
+
     while (!WindowShouldClose())
     {
         UpdateMusicStream(music);
 
-        int W = GetScreenWidth();
-        int H = GetScreenHeight();
+        const int W = GetScreenWidth();
+        const int H = GetScreenHeight();
 
         if (IsKeyPressed(KEY_F11))
             ToggleBorderlessWindowed();
 
         BeginDrawing();
         ClearBackground(BLACK);
-
         DrawBackground(W, H);
-
         rlImGuiBegin();
 
-        const std::vector<std::string>& lines = scenes[currentScene];
 
-        bool advance = DrawDialogueBox(lines, W, H);
-
-        if (advance || IsKeyPressed(KEY_SPACE))
+        switch (appState)
         {
-            currentLine++;
+                case AppState::MAIN_MENU:
+                {
+                        showQuitConfirm = false;
 
-            // advances scene when no more lines
-            if (currentLine >= (int)lines.size())
-            {
-                currentLine = 0;
-                currentScene++;
+                        MainMenuAction menuAction = DrawMainMenu(W, H, hasSave);
 
-                // advances background when scene advances
-                if (currentScene < (int)backgrounds.size())
-                    LoadBackground(backgrounds[currentScene]);
+                        if (menuAction == MainMenuAction::NEW_GAME)
+                        {
+                                nameBuffer[0] = '\0';
+                                appState = AppState::NAME_ENTRY;
+                        }
+                        else if (menuAction == MainMenuAction::LOAD_GAME) // make a dummy data of this, for testing
+                        {
+                                // to be implemented
+                        }
+                        else if (menuAction == MainMenuAction::QUIT)
+                                goto done;
+                        break;
+                }
 
-                // quit program when no more scenes
-                if (currentScene >= (int)scenes.size())
-                    break;
-            }
+                case AppState::NAME_ENTRY:
+                {
+                        NameEntryAction nameAction = DrawNameEntry(W, H, nameBuffer, sizeof(nameBuffer));
+
+                        if (nameAction == NameEntryAction::CONFIRM)
+                        {
+                                playerSave.player_name = nameBuffer;
+                                activeScene            = rootScene;
+                                playerSave.id_scene    = activeScene ? activeScene->id_scene : "";
+
+                                if (activeScene && !activeScene->background_image.empty())
+                                LoadBackground(activeScene->background_image);
+
+                                currentLine = 0;
+                                appState    = AppState::GAME_LOOP;
+                        }
+                        break;
+                }
+
+                case AppState::GAME_LOOP:
+                {
+                        if (activeScene)
+                        {
+                                int  choiceIndex = -1;
+                                const bool showChoices = IsLastLine(activeScene, currentLine) && SceneHasChoices(activeScene);
+                                bool advance = DrawDialogueBox(activeScene, W, H, &choiceIndex, showChoices);
+
+                                if (IsKeyPressed(KEY_SPACE) && !(IsLastLine(activeScene, currentLine) && SceneHasChoices(activeScene)))
+                                advance = true;
+
+                                if (advance)
+                                {
+                                if (choiceIndex >= 0)
+                                {
+                                        Scene* next = activeScene->choices[choiceIndex].next_scene;
+
+                                        if (next == nullptr) // if leaf of tree, proceeds to credit
+                                                appState = AppState::CREDITS;
+                                        else
+                                        {
+                                        activeScene         = next;
+                                        playerSave.id_scene = activeScene->id_scene;
+                                        currentLine         = 0;
+
+                                        if (!activeScene->background_image.empty())
+                                                LoadBackground(activeScene->background_image);
+                                        }
+                                }
+                                else
+                                {
+                                        // Advance dialogue line; move to credits if the scene is exhausted
+                                        currentLine++;
+
+                                        if (currentLine >= (int)activeScene->line_scene.size())
+                                        {
+                                        currentLine = 0;
+
+                                        if (activeScene->choices.empty())
+                                                appState = AppState::CREDITS;
+                                        }
+                                }
+                                }
+
+                                // In-game overlay menu (hidden while quit confirm is open)
+                                if (!showQuitConfirm)
+                                {
+                                InGameMenuAction igAction = DrawInGameMenu(W, hasSave);
+
+                                if (igAction == InGameMenuAction::SAVE)
+                                {
+                                        // to be implemented
+                                }
+                                else if (igAction == InGameMenuAction::LOAD)
+                                {
+                                        // to be implemented
+                                }
+                                else if (igAction == InGameMenuAction::QUIT)
+                                {
+                                        showQuitConfirm = true;
+                                }
+                                }
+
+                                // Quit confirmation popup
+                                if (showQuitConfirm)
+                                {
+                                QuitConfirmAction qca = DrawQuitConfirm(W, H);
+
+                                if (qca == QuitConfirmAction::CONFIRM)
+                                {
+                                        showQuitConfirm = false;
+                                        currentLine     = 0;
+                                        appState        = AppState::MAIN_MENU;
+                                }
+                                else if (qca == QuitConfirmAction::CANCEL)
+                                {
+                                        showQuitConfirm = false;
+                                }
+                                }
+                        }
+                        break;
+                }
+
+                case AppState::CREDITS:
+                {
+                        // this shit loads every frame and im too conked out to fix it
+                        // if (appState == AppState::CREDITS)
+                        //         LoadBackground("assets/img/test_credit.png");
+                        if (DrawCredits(W, H))
+                        {
+                                currentLine = 0;
+                                appState    = AppState::MAIN_MENU;
+                        }
+                        break;
+                }
+                default: break;
         }
 
         rlImGuiEnd();
         EndDrawing();
     }
+
+    done:
 
     UnloadMusicStream(music);
     CloseAudioDevice();
@@ -243,6 +221,37 @@ int renderVisualNovel(
     rlImGuiShutdown();
     CloseWindow();
 
-    return 0;
+    return playerSave;
 }
-*/
+
+
+// Recursively search the scene tree for a id_scene that matches id.
+// Returns nullptr if not found.
+static Scene* FindSceneById(Scene* root, const std::string& id)
+{
+    if (!root) return nullptr;
+    if (root->id_scene == id) return root;
+
+    for (auto& choice : root->choices)
+    {
+        Scene* found = FindSceneById(choice.next_scene, id);
+        if (found) return found;
+    }
+    return nullptr;
+}
+
+// checks if the current line is the last line
+// used by dialogue display
+bool IsLastLine(const Scene* scene, int currentLine) 
+{ 
+        return currentLine >= (int)scene->line_scene.size() - 1; 
+}
+
+// self explanatory name, i think
+bool SceneHasChoices(const Scene* scene)
+{ 
+        return !scene->choices.empty(); 
+}
+
+
+} // namespace Renderer
