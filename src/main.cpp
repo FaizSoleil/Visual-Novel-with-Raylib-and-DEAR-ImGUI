@@ -1,47 +1,55 @@
-#include <string>
 #include <vector>
-#include "../include/renderer.hpp"
-#include "../include/db_operations.hpp"
+#include "../include/Gameloop.hpp"
 
 int main()
 {
-    std::vector<std::vector<std::string>> scenes = {
-        {
-            "Maman died today. Or yesterday maybe, I don't know.",
-            "I got a telegram from the home: \"Mother deceased. Funeral tomorrow. Faithfully yours.\"",
-            "That doesn't mean anything.",
-            "Maybe it was yesterday."
-        },
-        {
-            "The old people's home is at Marengo, about eighty kilometers from Algiers, I'll take the two o'clock bus and get there in the afternoon.",
-            "That way I can be there for the vigil and come back tomorrow night.",
-            "I asked my boss for two days off and there was no way he was going to refuse me with an excuse like that.",
-            "But he wasn't too happy about it.",
-            "I even said, \"It's not my fault.\"",
-            "He didn't say anything.",
-            "Then I thought I shouldn't have said that.",
-            "After all, I didn't have anything to apologize for.",
-            "He's the one who should have offered his condolences.",
-            "But he probably will day after tomorrow, when he sees I'm in mourning.",
-            "For now, it's almost as if Maman weren't dead.",
-            "After the funeral, though, the case will be closed, and everything will have a more official feel to it."
-        },
-        {
-            "I caught the two o'clock bus.",
-            "It was very hot.",
-            "I ate at the restaurant, at Celeste's, as usual.",
-            "Everybody felt very sorry for me, and Celeste said, \"You only have one mother.\"",
-            "When I left, they walked me to the door.",
-            "I was a little distracted because I still had to go up to Emmanuel's place to borrow a black tie and an arm band.",
-            "He lost his uncle a few months back."
-        }
+    std::vector<Gameloop::PlayerSave> save_file;
+
+    Gameloop::Scene TheWings;
+    TheWings.id_scene        = "ending_a";
+    TheWings.background_image = "assets/img/test_3.png";
+    TheWings.line_scene      = {
+        "Have you ever seen a stuffed genius?",
+        "I am happy. At a time like this, even love is pleasant."
     };
 
-    std::vector<std::string> backgrounds = {
-        "assets/img/test_1.png",
-        "assets/img/test_2.png",
-        "assets/img/test_3.png"
+    Gameloop::Scene Metamorphosis;
+    Metamorphosis.id_scene         = "ending_b";
+    Metamorphosis.background_image = "assets/img/test_3.png";
+    Metamorphosis.line_scene       = {
+        "As GREGOR SAMSA awoke one morning from uneasy dream he found himself transformed in his bed into a gigantic insect.",
+        "He was lying on his hard, as it were armor-plated, back."
     };
 
-    return renderVisualNovel(scenes, backgrounds);
+    Gameloop::Scene scene2;
+    scene2.id_scene         = "scene_2";
+    scene2.background_image = "assets/img/test_2.png";
+    scene2.line_scene       = {
+        "I caught the two o'clock bus. It was very hot.",
+        "I ate at the restaurant, at Celeste's, as usual.",
+        "Everybody felt very sorry for me.",
+        "Celeste said, \"You only have one mother.\"",
+        "Hwell..."
+    };
+    scene2.choices = {
+        { "The Wings",  &TheWings },
+        { "Metamorphosis", &Metamorphosis }
+    };
+
+
+    Gameloop::Scene scene1;
+    scene1.id_scene         = "scene_1";
+    scene1.background_image = "assets/img/test_1.png";
+    scene1.line_scene       = {
+        "Maman died today. Or yesterday maybe, I don't know.",
+        "I got a telegram from the home: \"Mother deceased. Funeral tomorrow. Faithfully yours.\"",
+        "That doesn't mean anything. Maybe it was yesterday.",
+        "The old people's home is at Marengo, about eighty kilometers from Algiers.",
+        "I'll take the two o'clock bus and get there in the afternoon.",
+    };
+    scene1.choices = { { "...", &scene2 } };
+
+    save_file = Gameloop::renderVisualNovel(&scene1, save_file);
+
+    return 0;
 }
