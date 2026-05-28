@@ -20,7 +20,10 @@ namespace Database {
         };
 
         struct Choice {
-            std::string id, id_current_scene, id_next_scene, body_text;
+            std::string id, 
+            id_current_scene, 
+            id_next_scene, 
+            body_text;
         };
 
         std::vector<Scene> getScenes(const char* dir, std::string where = "");
