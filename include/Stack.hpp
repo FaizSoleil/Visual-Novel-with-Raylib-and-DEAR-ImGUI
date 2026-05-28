@@ -1,6 +1,6 @@
 #ifndef STACK_HPP
 #define STACK_HPP
-#include "Node.hpp"
+#include "Nodes.hpp"
 #include <iostream>
 #include <stdexcept>
 
@@ -10,16 +10,16 @@ namespace dsa
     class Stack
     {
     private:
-        Node<Data>* first;
-        Node<Data>* last;
+        PtrDoublyNode<Data> first;
+        PtrDoublyNode<Data> last;
     public:
         Stack();
         ~Stack();
-        bool isEmpty();
+        bool isEmpty() const;
         void push(Data newData);
         void pop();
-        Data peek();
-        void print();
+        Data peek() const;
+        void print() const;
     };
 
     class StackException : public std::runtime_error {
