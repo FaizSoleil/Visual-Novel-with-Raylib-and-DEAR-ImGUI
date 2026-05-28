@@ -1,21 +1,37 @@
 #ifndef USER_DEFINED_DATA_HPP
 #define USER_DEFINED_DATA_HPP
 
+// Be careful of circular dependency!!!!!!
 #include <string>
-#include "Nodes.hpp"
-#include "Queue.hpp"
-#include "Stack.hpp"
 
-    struct Choice {
-        std::string body_text;
-        SceneTreeNode* next_scene;
+// Forward declaration to deal with circular dependency
+namespace dsa{
+    class Tree;
+}    
+
+// Change the struct as needed (Order from highest -> lowest in data size to minimize C++ struct padding)
+// Not sure about heap memory (runtime allocated memory) though
+
+    struct Scene 
+    {
+            std::string id;
+            std::string title;
+            std::string background_image;
     };
 
-    struct SceneTreeNode {
-        std::string scene_id;
-        std::string bg_image_filepath;
-        dsa::Queue<std::string> dialogue_lines;
-        std::vector<Choice> choices;
+    struct Line 
+    {
+            std::string id;
+            std::string id_scene; 
+            int line_order;
+            std::string body_text;
+    };
+    struct Choice 
+    {
+        std::string id, 
+            id_current_scene, 
+            id_next_scene, 
+            body_text;
     };
 
-#endif //honestly, just use pragma once. Ts old unc syntax. Unless writing for backward-compatibility, which we are not?
+#endif 

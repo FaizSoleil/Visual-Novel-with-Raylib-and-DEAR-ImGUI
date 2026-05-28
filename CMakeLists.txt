@@ -59,6 +59,7 @@ add_executable(visual_novel # WIN32 # to not have console windows show up when r
     src/db_operations.cpp
     src/renderer.cpp
     src/main.cpp
+    src/Nodes.cpp
 
     #data-structure
     # src/Queue.cpp
