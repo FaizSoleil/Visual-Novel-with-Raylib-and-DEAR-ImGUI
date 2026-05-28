@@ -4,7 +4,7 @@
 #include "../include/db_operations.hpp"
 #include "../include/Queue.hpp"
 #include "../include/Stack.hpp"
-#include "../include/Node.hpp"
+#include "../include/Nodes.hpp"
 
 // helper to print section headers
 void section(const std::string& title) {
@@ -132,14 +132,3 @@ int main() {
     std::cout << "\nAll tests completed.\n";
     return 0;
 }
-
-    // struct Choice {
-    //     std::string body_text;
-    //     SceneTreeNode* next_scene;
-    // }
-    // struct SceneTreeNode {
-    //     std::string scene_id;
-    //     std::string bg_image_filepath;
-    //     dsa::Queue dialogue_libes;
-    //     std::vector<Choice> choices;
-    // };
