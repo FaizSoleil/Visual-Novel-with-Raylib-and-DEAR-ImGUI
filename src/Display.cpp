@@ -318,5 +318,105 @@ NameEntryAction DrawNameEntry(int W, int H, char* nameBuffer, int bufSize)
         return action;
 }
 
+LoadMenuAction DrawLoadMenu(int W, int H,
+                            const std::vector<Gameloop::PlayerSave>& saves,
+                            int* selectedIndex,
+                            bool* deleteRequested)
+{
+        LoadMenuAction action = LoadMenuAction::NONE;
+        *selectedIndex  = -1;
+        *deleteRequested = false;
+
+        const float winW = 500.0f;
+        const float winH = 420.0f;
+        ImGui::SetNextWindowPos ({ (W - winW) * 0.5f, (H - winH) * 0.5f }, ImGuiCond_Always);
+        ImGui::SetNextWindowSize({ winW, winH }, ImGuiCond_Always);
+        ImGui::SetNextWindowBgAlpha(1.0f);
+
+        ImGuiWindowFlags flags =
+                ImGuiWindowFlags_NoTitleBar  | ImGuiWindowFlags_NoResize |
+                ImGuiWindowFlags_NoMove      | ImGuiWindowFlags_NoCollapse;
+
+        ImGui::PushStyleVar  (ImGuiStyleVar_WindowPadding,  { 24.0f, 20.0f });
+        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.10f, 0.08f, 0.07f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.30f, 0.22f, 0.14f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.45f, 0.33f, 0.20f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.42f, 0.25f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_Text,          { 0.94f, 0.88f, 0.78f, 1.0f });
+
+        ImGui::Begin("##loadmenu", nullptr, flags);
+
+        ImGui::SetWindowFontScale(1.3f);
+        ImGui::Text("Load Game");
+        ImGui::SetWindowFontScale(1.0f);
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Spacing();
+
+        const float footerH = 50.0f;
+        ImGui::BeginChild("##savelist", { winW - 48.0f, winH - 110.0f }, true);
+
+        if (saves.empty())
+        {
+                ImGui::TextDisabled("No saves found.");
+        }
+        else
+        {
+                for (int i = 0; i < (int)saves.size(); i++)
+                {
+                ImGui::PushID(i);
+
+                const float deleteW  = 70.0f;
+                const float spacing  = 8.0f;
+
+                const float availW   = ImGui::GetContentRegionAvail().x;
+                const float loadBtnW = availW - deleteW - spacing;
+
+                char label[128];
+                snprintf(label, sizeof(label), "Slot %d: %s in %s",
+                        i + 1, saves[i].player_name.c_str(), saves[i].id_scene.c_str());
+
+                if (ImGui::Button(label, { loadBtnW, 34.0f }))
+                {
+                        *selectedIndex = i;
+                        action = LoadMenuAction::LOAD;
+                        return action;
+                }
+
+                ImGui::SameLine(0.0f, spacing);
+
+                ImGui::PushStyleColor(ImGuiCol_Button,        { 0.55f, 0.10f, 0.10f, 1.0f });
+                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.72f, 0.18f, 0.18f, 1.0f });
+                ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.80f, 0.25f, 0.25f, 1.0f });
+
+                if (ImGui::Button("Delete", { deleteW, 34.0f }))
+                {
+                        *selectedIndex   = i;
+                        *deleteRequested = true;
+                        // action = LoadMenuAction::NONE; // unnecessary.. but the program breaks SOMETIMES if this isn't here?????
+                        return action;
+                }
+
+                ImGui::PopStyleColor(3);
+                ImGui::PopID();
+
+                ImGui::Spacing();
+                }
+        }
+
+        ImGui::EndChild();
+
+        ImGui::Spacing();
+
+        if (ImGui::Button("Back", { winW - 48.0f, 32.0f }))
+                action = LoadMenuAction::BACK;
+
+        ImGui::End();
+        ImGui::PopStyleColor(5);
+        ImGui::PopStyleVar(1);
+
+        return action;
+}
+
 
 } // display namespace

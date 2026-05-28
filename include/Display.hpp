@@ -7,12 +7,12 @@
 namespace Display {
 
 // ENUMS used by specific functions
-// why is it a class, you ask? 
-// i don't know...
+
 enum class MainMenuAction { NONE, NEW_GAME, LOAD_GAME, QUIT };
 enum class InGameMenuAction { NONE, SAVE, LOAD, QUIT };
-enum class QuitConfirmAction { NONE, CONFIRM, CANCEL };
 enum class NameEntryAction { NONE, CONFIRM };
+enum class LoadMenuAction { NONE, LOAD, BACK };
+enum class QuitConfirmAction { NONE, CONFIRM, CANCEL };
 
 extern Texture2D currentBg;
 extern int currentLine;   // current dialogue line index within the active scene
@@ -28,6 +28,8 @@ NameEntryAction DrawNameEntry(int W, int H, char* nameBuffer, int bufSize);
 bool DrawCredits(int W, int H);
 
 bool DrawDialogueBox(const Gameloop::Scene* scene, int W, int H, int* choiceIndexOut, bool showChoices);
+
+LoadMenuAction DrawLoadMenu(int W, int H, const std::vector<Gameloop::PlayerSave>& saves, int* selectedIndex, bool* deleteRequested);
 
 }
 
