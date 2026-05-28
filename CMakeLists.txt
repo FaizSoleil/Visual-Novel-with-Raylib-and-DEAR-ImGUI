@@ -60,6 +60,10 @@ add_executable(visual_novel # WIN32 # to not have console windows show up when r
     src/Gameloop.cpp
     src/Display.cpp
     src/main.cpp
+
+    #data-structure
+    # src/Queue.cpp
+    # src/Stack.cpp
 )
 
 target_link_libraries(visual_novel PRIVATE sqlite3 raylib rlimgui)

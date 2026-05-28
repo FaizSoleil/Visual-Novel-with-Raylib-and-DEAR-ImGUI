@@ -6,7 +6,11 @@ static std::vector<std::vector<std::string>> db_select(const char* directory, st
 
 // get all scenes from database and return it in the form
 // of vector of Scene, which is a struct ver. of database
-std::vector<Scene> getScenes(const char* dir, std::string where) 
+using Database::Scene;
+using Database::Line;
+using Database::Choice;
+
+std::vector<Scene> Database::getScenes(const char* dir, std::string where) 
 {
     auto rows = db_select(dir, "Scene", "*");
     std::vector<Scene> out;
@@ -16,7 +20,7 @@ std::vector<Scene> getScenes(const char* dir, std::string where)
 }
 
 // same thing as getScenes but for Lines
-std::vector<Line> getLines(const char* dir, std::string where )
+std::vector<Line> Database::getLines(const char* dir, std::string where )
 {
     auto rows = db_select(dir, "Line", "*");
     std::vector<Line> out;
@@ -26,7 +30,7 @@ std::vector<Line> getLines(const char* dir, std::string where )
 }
 
 // same thing as getChoice but for Choices
-std::vector<Choice> getChoice(const char* dir, std::string where)
+std::vector<Choice> Database::getChoice(const char* dir, std::string where)
 {
     auto rows = db_select(dir, "Choice", "*");
     std::vector<Choice> out;
@@ -36,10 +40,9 @@ std::vector<Choice> getChoice(const char* dir, std::string where)
 }
 
 static int openDatabase(const char* directory, sqlite3** DB);
-
 // Return amount of rows in a table. where_clause parameter can be left empty to select all rows. 
 // where_clause should follow SQL format eg. SELECT * FROM table WHERE [[id < 3]] <-- this is where_clause
-int db_count(const char* directory, std::string table, std::string where_clause /* = "" */)
+int Database::db_count(const char* directory, std::string table, std::string where_clause /* = "" */)
 {
     sqlite3* DB;
     char* messageError = nullptr;
