@@ -46,8 +46,9 @@ namespace dsa {
         void dequeueDialogue(); 
         std::string getDialogueQueue() const; 
         void addChoice();
-        void popChoice(); //iranaino?koreshiran
-        void setChoiceNextScene();
+        void popChoice(); 
+        //to-be-implemented
+        void setChoiceNextScenePtr(std::string idCurrentScene, std::string idNextScene);
 
         //Implementation
         void setSceneID(const std::string newID) {sceneID = newID;};
@@ -65,7 +66,7 @@ namespace dsa {
             if (dialogueLines.isEmpty()) std::cerr << "peek() called on an empty queue." << std::endl; return ""; 
             return dialogueLines.peek();
         }
-        void addChoice(Choice choice) 
+        void addChoice(Choice choice) //could just use "move semantics"->(whatever this lingo means) to essentially "ctrl+x" but idk the syntax
         {
             choicesVector.push_back(choice);
         }
