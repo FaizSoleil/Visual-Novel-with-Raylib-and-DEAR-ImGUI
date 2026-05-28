@@ -1,3 +1,4 @@
+#include <iostream>
 #include <string>
 #include <vector>
 #include "raylib.h"
@@ -16,25 +17,23 @@ enum class AppState
     MAIN_MENU,
     NAME_ENTRY,
     GAME_LOOP,
+    LOAD_MENU,
     CREDITS,
     EXIT
 };
 
-static Scene* FindSceneById(Scene* root, const std::string& id);
-bool IsLastLine(const Scene* scene, int currentLine);
-bool SceneHasChoices(const Scene* scene);
-
-static void handleMainMenu(AppState& appState, bool& showQuitConfirm, char* nameBuffer);
+static void handleMainMenu(AppState& appState, bool& showQuitConfirm, char* nameBuffer, bool hasSave, bool& loadMenuFromInGame);
 static void handleNameEntry(AppState& appState, Scene* rootScene, Scene*& activeScene, PlayerSave& playerSave, char* nameBuffer, size_t nameBufferSize);
-static void handleInGameOverlay(AppState& appState, bool& showQuitConfirm, bool hasSave);
-static void handleGameLoop(AppState& appState, Scene*& activeScene, PlayerSave& playerSave, bool& showQuitConfirm, bool hasSave);
+static void handleInGameOverlay(AppState& appState, bool& showQuitConfirm, bool& hasSave, PlayerSave& playerSave, std::vector<PlayerSave>& saves);
+static void handleGameLoop(AppState& appState, Scene*& activeScene, PlayerSave& playerSave, bool& showQuitConfirm, bool& hasSave, std::vector<PlayerSave>& saves);
+static void handleLoadMenu(AppState& appState, Scene* rootScene, Scene*& activeScene, PlayerSave& playerSave, std::vector<PlayerSave>& saves, bool& hasSave, bool fromInGame);
 static void handleCredits(AppState& appState);
 
 // Takes root scene of the story tree.
-// Owns the window lifetime. Returns the final PlayerSave
+// Owns the window lifetime. Returns the final PlayerSave vector
 std::vector<PlayerSave> renderVisualNovel(Scene* rootScene, std::vector<PlayerSave> player_save)
 {
-    InitWindow(1280, 720, "Dost thou know?");
+    InitWindow(1280, 720, "Tyson House");
     SetTargetFPS(60);
     SetExitKey(KEY_NULL);
 
@@ -48,8 +47,10 @@ std::vector<PlayerSave> renderVisualNovel(Scene* rootScene, std::vector<PlayerSa
     AppState   appState        = AppState::MAIN_MENU;
     Scene*     activeScene     = nullptr;
     PlayerSave playerSave      = {};
-    bool       hasSave         = false;
+    bool       hasSave         = !player_save.empty();;
     bool       showQuitConfirm = false;
+
+    static bool loadMenuFromInGame = false;
 
     static char nameBuffer[64] = {};
 
@@ -68,7 +69,7 @@ std::vector<PlayerSave> renderVisualNovel(Scene* rootScene, std::vector<PlayerSa
         switch (appState)
         {
             case AppState::MAIN_MENU:
-                handleMainMenu(appState, showQuitConfirm, nameBuffer);
+                handleMainMenu(appState, showQuitConfirm, nameBuffer, hasSave, loadMenuFromInGame);
                 break;
 
             case AppState::NAME_ENTRY:
@@ -78,8 +79,13 @@ std::vector<PlayerSave> renderVisualNovel(Scene* rootScene, std::vector<PlayerSa
 
             case AppState::GAME_LOOP:
                 handleGameLoop(appState, activeScene, playerSave,
-                               showQuitConfirm, hasSave);
+                               showQuitConfirm, hasSave,
+                               player_save);
                 break;
+            
+            case AppState::LOAD_MENU:
+            handleLoadMenu(appState, rootScene, activeScene, playerSave,
+                        player_save, hasSave, false);
 
             case AppState::CREDITS:
                 handleCredits(appState);
@@ -106,13 +112,15 @@ std::vector<PlayerSave> renderVisualNovel(Scene* rootScene, std::vector<PlayerSa
     return player_save;
 }
 
-static void handleMainMenu(AppState& appState, bool& showQuitConfirm, char* nameBuffer)
+static void handleMainMenu(AppState& appState, bool& showQuitConfirm,
+                           char* nameBuffer, bool hasSave, bool& loadMenuFromInGame)
 {
     showQuitConfirm = false;
 
     const int W = GetScreenWidth();
     const int H = GetScreenHeight();
-    MainMenuAction menuAction = DrawMainMenu(W, H, false);
+    
+    MainMenuAction menuAction = DrawMainMenu(W, H, hasSave);
 
     if (menuAction == MainMenuAction::NEW_GAME)
     {
@@ -121,7 +129,8 @@ static void handleMainMenu(AppState& appState, bool& showQuitConfirm, char* name
     }
     else if (menuAction == MainMenuAction::LOAD_GAME)
     {
-        // to be implemented
+        loadMenuFromInGame = false;
+        appState = AppState::LOAD_MENU;
     }
     else if (menuAction == MainMenuAction::QUIT)
     {
@@ -186,33 +195,45 @@ static void advanceScene(Scene*& activeScene, PlayerSave& playerSave,
 }
 
 static void handleInGameOverlay(AppState& appState, bool& showQuitConfirm,
-                                bool hasSave)
+                                bool& hasSave, PlayerSave& playerSave,
+                                std::vector<PlayerSave>& saves)
 {
     const int W = GetScreenWidth();
 
     if (!showQuitConfirm)
     {
-        InGameMenuAction igAction = DrawInGameMenu(W, hasSave);
+        InGameMenuAction igAction = Display::DrawInGameMenu(W, hasSave);
 
         if (igAction == InGameMenuAction::SAVE)
         {
-            // to be implemented
+            bool found = false;
+            for (auto& s : saves)
+            {
+                if (s.player_name == playerSave.player_name)
+                {
+                    s     = playerSave;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+                saves.push_back(playerSave);
+
+            hasSave = true;
         }
+        
         else if (igAction == InGameMenuAction::LOAD)
-        {
-            // to be implemented
-        }
+            appState = AppState::LOAD_MENU;
+        
         else if (igAction == InGameMenuAction::QUIT)
-        {
             showQuitConfirm = true;
-        }
     }
 
     if (!showQuitConfirm)
         return;
 
     const int H = GetScreenHeight();
-    QuitConfirmAction qca = DrawQuitConfirm(W, H);
+    QuitConfirmAction qca = Display::DrawQuitConfirm(W, H);
 
     if (qca == QuitConfirmAction::CONFIRM)
     {
@@ -226,9 +247,13 @@ static void handleInGameOverlay(AppState& appState, bool& showQuitConfirm,
     }
 }
 
+static Scene* FindSceneById(Scene* root, const std::string& id);
+bool IsLastLine(const Scene* scene, int currentLine);
+bool SceneHasChoices(const Scene* scene);
+
 static void handleGameLoop(AppState& appState, Scene*& activeScene,
                            PlayerSave& playerSave, bool& showQuitConfirm,
-                           bool hasSave)
+                           bool& hasSave, std::vector<PlayerSave>& saves)
 {
     if (!activeScene)
         return;
@@ -236,7 +261,7 @@ static void handleGameLoop(AppState& appState, Scene*& activeScene,
     const int W = GetScreenWidth();
     const int H = GetScreenHeight();
 
-    int  choiceIndex = -1;
+    int  choiceIndex  = -1;
     const bool showChoices = IsLastLine(activeScene, currentLine)
                           && SceneHasChoices(activeScene);
     bool advance = DrawDialogueBox(activeScene, W, H, &choiceIndex, showChoices);
@@ -250,7 +275,69 @@ static void handleGameLoop(AppState& appState, Scene*& activeScene,
     if (advance)
         advanceScene(activeScene, playerSave, appState, choiceIndex);
 
-    handleInGameOverlay(appState, showQuitConfirm, hasSave);
+    handleInGameOverlay(appState, showQuitConfirm, hasSave, playerSave, saves);
+}
+
+static void handleLoadMenu(AppState& appState, Scene* rootScene,
+                           Scene*& activeScene, PlayerSave& playerSave,
+                           std::vector<PlayerSave>& saves, bool& hasSave,
+                           bool fromInGame)
+{
+    const int W = GetScreenWidth();
+    const int H = GetScreenHeight();
+
+    int  selectedIndex   = -1;
+    bool deleteRequested = false;
+
+    LoadMenuAction result = Display::DrawLoadMenu(W, H, saves,
+                                                  &selectedIndex,
+                                                  &deleteRequested);
+
+    // i genuinely can't tell what's wrong here...
+    // why does delete and load not work??? why does their values not change????
+    std::cout << "[[GAMELOADMENU]] : selectedIndex = " << selectedIndex << std::endl;
+    std::cout << "[[GAMELOADMENU]] : deleteRequested = " << deleteRequested << std::endl;
+
+    if (deleteRequested && selectedIndex >= 0
+        && selectedIndex < (int)saves.size())
+    {
+        saves.erase(saves.begin() + selectedIndex);
+        hasSave = !saves.empty();
+        
+        return;
+    }
+
+    if (result == LoadMenuAction::LOAD
+        && selectedIndex >= 0
+        && selectedIndex < (int)saves.size())
+    {
+        playerSave = saves[selectedIndex];
+
+        Scene* found = FindSceneById(rootScene, playerSave.id_scene);
+        if (found)
+        {
+            activeScene = found;
+            currentLine = 0;
+
+            if (!activeScene->background_image.empty())
+                LoadBackground(activeScene->background_image);
+        }
+        else
+        {
+            activeScene         = rootScene;
+            playerSave.id_scene = rootScene ? rootScene->id_scene : "";
+            currentLine         = 0;
+        }
+
+        appState = AppState::GAME_LOOP;
+        return;
+    }
+
+    // --- Back ---
+    if (result == LoadMenuAction::BACK)
+    {
+        appState = fromInGame ? AppState::GAME_LOOP : AppState::MAIN_MENU;
+    }
 }
 
 static void handleCredits(AppState& appState)
@@ -264,7 +351,6 @@ static void handleCredits(AppState& appState)
         appState    = AppState::MAIN_MENU;
     }
 }
-
 
 // Recursively search the scene tree for a id_scene that matches id.
 // Returns nullptr if not found.
