@@ -1,8 +1,8 @@
 #ifndef STACK_HPP
 #define STACK_HPP
-#include "Nodes.hpp"
 #include <iostream>
 #include <stdexcept>
+#include "DoublyNode.hpp"
 
 namespace dsa
 {

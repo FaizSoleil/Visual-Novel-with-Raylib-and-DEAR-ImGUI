@@ -1,11 +1,10 @@
 #ifndef QUEUE_HPP
 #define QUEUE_HPP
-#include "Nodes.hpp"
 #include <iostream>
 #include <stdexcept>
+#include <DoublyNode.hpp>
 
-namespace dsa
-{
+namespace dsa {
     template <typename Data>
     class Queue
     {
