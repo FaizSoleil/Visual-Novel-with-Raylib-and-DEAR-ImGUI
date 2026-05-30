@@ -1,7 +1,7 @@
-#ifndef QUEUE_TPP
-#define QUEUE_TPP
+#ifndef DOUBLY_NODE_TPP
+#define DOUBLY_NODE_TPP
 
-#include "../include/Nodes.hpp"
+#include "../include/DoublyNode.hpp"
 
 namespace dsa 
 {
@@ -26,9 +26,6 @@ namespace dsa
 
     template <typename Data>
     DoublyNode<Data>* DoublyNode<Data>::allocateNew() {DoublyNode<Data>* tempPointer = new DoublyNode<Data>; return tempPointer;}
-
-
-    //TreeNode
 }
 
 #endif
