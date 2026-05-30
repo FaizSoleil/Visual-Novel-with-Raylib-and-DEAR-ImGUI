@@ -2,7 +2,7 @@
 #define STACK_TPP
 
 #ifdef __INTELLISENSE__
-#include "Stack.hpp"
+#include "../include/Stack.hpp"
 #endif
 
 namespace dsa
