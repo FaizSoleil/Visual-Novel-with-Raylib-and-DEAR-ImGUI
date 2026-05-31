@@ -249,8 +249,8 @@ static void handleInGameOverlay(AppState& appState, bool& showQuitConfirm,
 }
 
 static Scene* FindSceneById(Scene* root, const std::string& id);
-bool IsLastLine(const Scene* scene, int currentLine);
-bool SceneHasChoices(const Scene* scene);
+static bool IsLastLine(const Scene* scene, int currentLine);
+static bool SceneHasChoices(const Scene* scene);
 
 static void handleGameLoop(AppState& appState, Scene*& activeScene,
                            PlayerSave& playerSave, bool& showQuitConfirm,
@@ -332,7 +332,6 @@ static void handleLoadMenu(AppState& appState, Scene* rootScene,
         return;
     }
 
-    // --- Back ---
     if (result == LoadMenuAction::BACK)
     {
         appState = fromInGame ? AppState::GAME_LOOP : AppState::MAIN_MENU;
