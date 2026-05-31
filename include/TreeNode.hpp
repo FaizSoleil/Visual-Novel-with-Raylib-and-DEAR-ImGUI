@@ -30,7 +30,6 @@ namespace dsa {
     };
 
     template <typename Data>
-    
     using PtrTreeNode = dsa::TreeNode*;
 }
 
