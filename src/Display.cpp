@@ -380,7 +380,8 @@ LoadMenuAction DrawLoadMenu(int W, int H,
                 {
                         *selectedIndex = i;
                         action = LoadMenuAction::LOAD;
-                        return action;
+                        ImGui::PopID();
+                        break;
                 }
 
                 ImGui::SameLine(0.0f, spacing);
@@ -394,7 +395,9 @@ LoadMenuAction DrawLoadMenu(int W, int H,
                         *selectedIndex   = i;
                         *deleteRequested = true;
                         // action = LoadMenuAction::NONE; // unnecessary.. but the program breaks SOMETIMES if this isn't here?????
-                        return action;
+                        ImGui::PopStyleColor(3);
+                        ImGui::PopID();
+                        break;
                 }
 
                 ImGui::PopStyleColor(3);

@@ -86,6 +86,7 @@ std::vector<PlayerSave> renderVisualNovel(Scene* rootScene, std::vector<PlayerSa
             case AppState::LOAD_MENU:
             handleLoadMenu(appState, rootScene, activeScene, playerSave,
                         player_save, hasSave, false);
+                break;
 
             case AppState::CREDITS:
                 handleCredits(appState);
