@@ -33,8 +33,8 @@ struct PlayerSave
 
 std::vector<PlayerSave> renderVisualNovel(Scene* rootScene, std::vector<PlayerSave> player_save);
 
-bool IsLastLine(const Scene* scene, int currentLine);
-bool SceneHasChoices(const Scene* scene);
+// bool IsLastLine(const Scene* scene, int currentLine);
+// bool SceneHasChoices(const Scene* scene);
 
 
 }

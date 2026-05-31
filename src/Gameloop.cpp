@@ -294,10 +294,8 @@ static void handleLoadMenu(AppState& appState, Scene* rootScene,
                                                   &selectedIndex,
                                                   &deleteRequested);
 
-    // i genuinely can't tell what's wrong here...
-    // why does delete and load not work??? why does their values not change????
-    std::cout << "[[GAMELOADMENU]] : selectedIndex = " << selectedIndex << std::endl;
-    std::cout << "[[GAMELOADMENU]] : deleteRequested = " << deleteRequested << std::endl;
+    // std::cout << "[[GAMELOADMENU]] : selectedIndex = " << selectedIndex << std::endl;
+    // std::cout << "[[GAMELOADMENU]] : deleteRequested = " << deleteRequested << std::endl;
 
     if (deleteRequested && selectedIndex >= 0
         && selectedIndex < (int)saves.size())
@@ -370,16 +368,12 @@ static Scene* FindSceneById(Scene* root, const std::string& id)
 
 // checks if the current line is the last line
 // used by dialogue display
-bool IsLastLine(const Scene* scene, int currentLine) 
-{ 
-        return currentLine >= (int)scene->line_scene.size() - 1; 
-}
+static bool IsLastLine(const Scene* scene, int currentLine) 
+{ return currentLine >= (int)scene->line_scene.size() - 1; }
 
 // self explanatory name, i think
-bool SceneHasChoices(const Scene* scene)
-{ 
-        return !scene->choices.empty(); 
-}
+static bool SceneHasChoices(const Scene* scene)
+{ return !scene->choices.empty(); }
 
 
 } // namespace Renderer
