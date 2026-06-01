@@ -2,7 +2,7 @@
 #define STACK_TPP
 
 #ifdef __INTELLISENSE__
-#include "Stack.hpp"
+#include "../include/Stack.hpp"
 #endif
 
 namespace dsa
@@ -13,25 +13,24 @@ namespace dsa
         last = nullptr;
     };
     template <typename Data>
-
     Stack<Data>::~Stack() {
-        Pointer<Data> pCurrent = first;
+        PtrDoublyNode<Data> pCurrent = first;
         while (pCurrent != nullptr)
         {
-            Pointer<Data> nextNode = pCurrent->getNext();
+            PtrDoublyNode<Data> nextNode = pCurrent->getNext();
             delete pCurrent;
             pCurrent = nextNode;
         }
     }
 
     template <typename Data>
-    bool Stack<Data>::isEmpty() {
+    bool Stack<Data>::isEmpty() const {
         return (first == nullptr);
     }
 
     template <typename Data>
     void Stack<Data>::push(Data newData) {
-        Pointer<Data> newPtr = new Node<Data>;
+        PtrDoublyNode<Data> newPtr = new DoublyNode<Data>;
         newPtr->setValue(newData);
 
         if (isEmpty())
@@ -53,7 +52,7 @@ namespace dsa
             throw StackException("pop() called on an empty Stack.");
         } else if (first == last) 
         {
-            Pointer<Data> pDelete = first;
+            PtrDoublyNode<Data> pDelete = first;
 
             first = nullptr;
             last = nullptr;
@@ -61,7 +60,7 @@ namespace dsa
             delete pDelete;
         } else
         {
-            Pointer<Data> pDelete = first;
+            PtrDoublyNode<Data> pDelete = first;
 
             first = first->getNext();
             first->getPrev()->setNext(nullptr);
@@ -72,16 +71,16 @@ namespace dsa
     }
 
     template <typename Data>
-    Data Stack<Data>::peek() {
+    Data Stack<Data>::peek() const {
         if (isEmpty()) throw StackException("peek() called on an empty Stack.");
         return first->getValue();
     }
 
     template <typename Data>
-    void Stack<Data>::print() {
+    void Stack<Data>::print() const {
         if (isEmpty()) throw StackException("print() called on an empty Stack.");
 
-        Pointer<Data> pTraverse = first;
+        PtrDoublyNode<Data> pTraverse = first;
         while (pTraverse != nullptr)
         {
             std::cout << pTraverse->getValue() << " ";
