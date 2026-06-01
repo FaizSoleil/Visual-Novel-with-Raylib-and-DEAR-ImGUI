@@ -60,7 +60,6 @@ add_executable(visual_novel # WIN32 # to not have console windows show up when r
     src/renderer.cpp
     src/main.cpp
     src/TreeNode.cpp
-    src/DoublyNode.cpp
     src/Tree.cpp
 
     #data-structure

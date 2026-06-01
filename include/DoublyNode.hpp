@@ -6,9 +6,6 @@
 
 namespace dsa {
     template <typename Data>
-    class Queue;
-
-    template <typename Data>
     class DoublyNode {
     private:
         DoublyNode* next;
@@ -30,6 +27,8 @@ namespace dsa {
     template <typename Data>
     using PtrDoublyNode = dsa::DoublyNode<Data>*;   
 }
+
+#include "../src/DoublyNode.tpp"
 
 #endif
 

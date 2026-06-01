@@ -4,55 +4,24 @@
 // Be careful of circular dependency!!!!!!
 #include <string>
 // Forward declaration to deal with circular dependency
-namespace global{
-    struct Scene;
-    struct Line;
-    struct Choice;
-}
-namespace dsa{
-    class TreeNode;
-
-    struct Choice
-    {
-        std::string id, 
-        idCurrentScene, 
-        idNextScene, 
-        body_text;
-        dsa::TreeNode* nextScenePtr;
-        
-        Choice(const global::Choice& c)
-        : id(c.id),
-        idCurrentScene(c.idCurrentScene),
-        idNextScene(c.idNextScene),
-        body_text(c.body_text),
-        nextScenePtr(nullptr)
-        {}
-    };
-
-    dsa::Choice choiceConvert (global::Choice globalChoice) {
-        return dsa::Choice(globalChoice);
-    }
-}    
-
 // Change the struct as needed (Order from highest -> lowest in data size to minimize C++ struct padding)
 // Not sure about heap memory (runtime allocated memory) though
-
 namespace global {
-    struct Scene 
+    struct TableScene 
     {
         std::string id;
         std::string title;
         std::string imageFilepath;
     };
 
-    struct Line 
+    struct TableLine 
     {
         std::string id;
         std::string idScene; 
-        int lineOrder;
         std::string bodyText;
+        int lineOrder;
     };
-    struct Choice 
+    struct TableChoice 
     {
         std::string id, 
         idCurrentScene, 
@@ -61,4 +30,22 @@ namespace global {
     };
 }
 
-#endif 
+namespace dsa{
+    class TreeNode;
+
+    struct Choice
+    {
+        global::TableChoice choice;
+        dsa::TreeNode* nextScenePtr;
+        
+        Choice(const global::TableChoice& c)
+        : choice(c), nextScenePtr(nullptr)
+        {}
+    };
+
+    inline Choice choiceConvert (const Choice& globalChoice) {
+        return dsa::Choice(globalChoice);
+    }
+}    
+
+#endif

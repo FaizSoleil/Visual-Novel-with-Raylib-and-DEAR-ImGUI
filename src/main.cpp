@@ -4,7 +4,7 @@
 #include "../include/db_operations.hpp"
 #include "../include/Queue.hpp"
 #include "../include/Stack.hpp"
-#include "../include/Nodes.hpp"
+#include "../include/DoublyNode.hpp"
 
 // helper to print section headers
 void section(const std::string& title) {

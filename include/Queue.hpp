@@ -2,7 +2,7 @@
 #define QUEUE_HPP
 #include <iostream>
 #include <stdexcept>
-#include <DoublyNode.hpp>
+#include "DoublyNode.hpp"
 
 namespace dsa {
     template <typename Data>
