@@ -1,8 +1,10 @@
 #ifndef TREE_HPP
 #define TREE_HPP
-#include "Nodes.hpp"
 #include "user_defined_data.hpp"
+#include "db_operations.hpp"
+#include "TreeNode.hpp"
 #include <iostream>
+#include <vector>
 #include <stdexcept>
 
 namespace dsa
@@ -10,13 +12,14 @@ namespace dsa
     class Tree
     {
     private:
-        Tree* root;
+        TreeNode* absoluteRoot;
         //stored data
+    protected:
+        // static std::vector<TreeNode> constructVectorHelper();
+        // static void destructVectorHelper();
     public:
         Tree(){};
     };
 }
-
-#include "../src/Queue.tpp"
 
 #endif
