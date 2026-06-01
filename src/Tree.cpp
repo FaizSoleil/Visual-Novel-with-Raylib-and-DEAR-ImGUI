@@ -106,13 +106,10 @@ namespace dsa
     }
 
     Tree::Tree(const std::vector<PtrTreeNode>& vectorHelper) : absoluteRoot(setAbsoluteRoot(vectorHelper)) {
-        std::vector<PtrTreeNode> vectorHelperConnect;
-        vectorHelperConnect = Tree::constructVectorHelper();
-
         rootTraverse = absoluteRoot;
-        for (const auto& node : vectorHelperConnect)
+        for (const auto& node : vectorHelper)
         {
-            node->connectChoiceNextScenePtr(vectorHelperConnect);
+            node->connectChoiceNextScenePtr(const_cast<std::vector<PtrTreeNode>&>(vectorHelper));
         }
     }
 
