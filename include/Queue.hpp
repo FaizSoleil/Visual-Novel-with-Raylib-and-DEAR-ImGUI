@@ -19,6 +19,8 @@ namespace dsa {
         void dequeue();
         Data peek() const;
         void print() const;
+        Queue(const Queue<Data>& other);
+        Queue<Data>& operator=(const Queue<Data>& other);
     };
 
     //std::runtime_error is a child class of a higher parent class.

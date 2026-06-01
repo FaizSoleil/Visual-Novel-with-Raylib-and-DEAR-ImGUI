@@ -90,6 +90,34 @@ namespace dsa
         }
         std::cout << std::endl;
     }
+
+    template <typename Data>
+    Queue<Data>::Queue(const Queue<Data>& other) : first(nullptr), last(nullptr)
+    {
+        PtrDoublyNode<Data> p_traverse = other.first;
+        while (p_traverse != nullptr)
+        {
+            enqueue(p_traverse->getValue());
+            p_traverse = p_traverse->getNext();
+        }
+    }
+
+    template <typename Data>
+    Queue<Data>& Queue<Data>::operator=(const Queue<Data>& other)
+    {
+        if (this == &other) return *this;
+
+        while (!isEmpty()) dequeue();
+
+        PtrDoublyNode<Data> p_traverse = other.first;
+        while (p_traverse != nullptr)
+        {
+            enqueue(p_traverse->getValue());
+            p_traverse = p_traverse->getNext();
+        }
+
+        return *this;
+    }
 }
 
 #endif
