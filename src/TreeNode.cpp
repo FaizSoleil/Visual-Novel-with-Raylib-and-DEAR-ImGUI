@@ -21,7 +21,7 @@ namespace dsa
     TableLine TreeNode::getDialogueLine() const {return dialogueLines.peek();}
     void TreeNode::addChoice(const dsa::Choice& choice) {choicesVector.push_back(choice);}
     void TreeNode::popChoice() {choicesVector.pop_back();}
-    void TreeNode::connectChoiceNextScenePtr(std::vector<TreeNode*> vectorNodeLookupTable) 
+    void TreeNode::connectChoiceNextScenePtr(std::vector<TreeNode*>& vectorNodeLookupTable) 
     {
         for (auto& fromChoices: choicesVector)
         {

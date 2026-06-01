@@ -34,7 +34,7 @@ namespace dsa {
         std::vector<dsa::Choice> getChoiceVector();
         void addChoice(const dsa::Choice& choice);
         void popChoice();
-        void connectChoiceNextScenePtr(std::vector<TreeNode*> vectorNodeLookupTable);
+        void connectChoiceNextScenePtr(std::vector<TreeNode*>& vectorNodeLookupTable);
     };
 
     using PtrTreeNode = dsa::TreeNode*;
