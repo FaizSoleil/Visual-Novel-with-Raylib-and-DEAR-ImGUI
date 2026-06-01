@@ -54,10 +54,10 @@ MainMenuAction DrawMainMenu(int W, int H, bool hasSave)
                 ImGuiWindowFlags_NoCollapse;
 
         ImGui::PushStyleVar  (ImGuiStyleVar_WindowPadding,  { 30.0f, 28.0f });
-        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.10f, 0.08f, 0.07f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.30f, 0.22f, 0.14f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.45f, 0.33f, 0.20f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.42f, 0.25f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.0f, 0.0f, 0.0f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.15f, 0.15f, 0.15f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.35f, 0.35f, 0.35f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.55f, 0.55f, 1.0f });
 
         ImGui::Begin("##mainmenu", nullptr, flags);
 
@@ -114,10 +114,10 @@ InGameMenuAction DrawInGameMenu(int W, bool hasSave)
                 ImGuiWindowFlags_NoCollapse;
 
         ImGui::PushStyleVar  (ImGuiStyleVar_WindowPadding,  { 12.0f, 12.0f });
-        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.10f, 0.08f, 0.07f, 0.85f });
-        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.28f, 0.20f, 0.12f, 1.0f  });
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.42f, 0.30f, 0.18f, 1.0f  });
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.52f, 0.38f, 0.22f, 1.0f  });
+        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.0f, 0.0f, 0.0f, 0.85f });
+        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.15f, 0.15f, 0.15f, 1.0f  });
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.35f, 0.35f, 0.35f, 1.0f  });
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.55f, 0.55f, 1.0f  });
 
         ImGui::Begin("##ingamemenu", nullptr, flags);
 
@@ -165,10 +165,10 @@ QuitConfirmAction DrawQuitConfirm(int W, int H)
                 ImGuiWindowFlags_NoCollapse;
 
         ImGui::PushStyleVar  (ImGuiStyleVar_WindowPadding,  { 24.0f, 20.0f });
-        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.12f, 0.10f, 0.08f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.30f, 0.22f, 0.14f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.45f, 0.33f, 0.20f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.42f, 0.25f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.0f, 0.0f, 0.0f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.15f, 0.15f, 0.15f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.35f, 0.35f, 0.35f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.55f, 0.55f, 1.0f });
 
         ImGui::Begin("##quitconfirm", nullptr, flags);
 
@@ -204,7 +204,7 @@ bool DrawCredits(int W, int H)
         int text2W = MeasureText(line2, 20);
 
         DrawText(line1, (W - text1W) / 2, H / 2 - 40, 40, BLACK);
-        DrawText(line2, (W - text2W) / 2, H / 2 + 20, 20, DARKGRAY);
+        DrawText(line2, (W - text2W) / 2, H / 2 + 20, 20, WHITE);
 
         return IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsKeyPressed(KEY_SPACE);
 }
@@ -230,15 +230,15 @@ bool DrawDialogueBox(const Gameloop::Scene* scene, int W, int H, int* choiceInde
                 ImGuiWindowFlags_NoCollapse    | ImGuiWindowFlags_NoBringToFrontOnFocus;
 
         ImGui::PushStyleVar  (ImGuiStyleVar_WindowPadding,  { 28.0f, 22.0f });
-        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.17f, 0.14f, 0.10f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_Border,        { 0.55f, 0.45f, 0.32f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.30f, 0.22f, 0.14f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.45f, 0.33f, 0.20f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.42f, 0.25f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.0f, 0.0f, 0.0f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_Border,        { 1.0f, 1.0f, 1.0f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.15f, 0.15f, 0.15f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.35f, 0.35f, 0.35f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.55f, 0.55f, 1.0f });
 
         ImGui::Begin("##dialogue", nullptr, flags);
 
-        ImGui::PushStyleColor(ImGuiCol_Text, { 0.94f, 0.88f, 0.78f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_Text, { 1.0f, 1.0f, 1.0f, 1.0f });
         ImGui::SetWindowFontScale(1.25f);
         ImGui::TextWrapped("%s", scene->line_scene[currentLine].c_str());
         ImGui::SetWindowFontScale(1.0f);
@@ -289,10 +289,10 @@ NameEntryAction DrawNameEntry(int W, int H, char* nameBuffer, int bufSize)
                 ImGuiWindowFlags_NoCollapse;
 
         ImGui::PushStyleVar  (ImGuiStyleVar_WindowPadding,  { 28.0f, 22.0f });
-        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.10f, 0.08f, 0.07f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.30f, 0.22f, 0.14f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.45f, 0.33f, 0.20f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.42f, 0.25f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.0f, 0.0f, 0.0f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.15f, 0.15f, 0.15f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.35f, 0.35f, 0.35f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.55f, 0.55f, 1.0f });
 
         ImGui::Begin("##nameentry", nullptr, flags);
 
@@ -302,7 +302,7 @@ NameEntryAction DrawNameEntry(int W, int H, char* nameBuffer, int bufSize)
         if (ImGui::IsWindowAppearing())
                 ImGui::SetKeyboardFocusHere();
 
-        // lambda to constrain to player name input
+        // lambda to constrain player name input
         auto nameFilter = [](ImGuiInputTextCallbackData* data) -> int {
         ImWchar c = data->EventChar;
         bool allowed = (c >= 'A' && c <= 'Z')
@@ -359,11 +359,11 @@ LoadMenuAction DrawLoadMenu(int W, int H,
                 ImGuiWindowFlags_NoMove      | ImGuiWindowFlags_NoCollapse;
 
         ImGui::PushStyleVar  (ImGuiStyleVar_WindowPadding,  { 24.0f, 20.0f });
-        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.10f, 0.08f, 0.07f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.30f, 0.22f, 0.14f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.45f, 0.33f, 0.20f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.42f, 0.25f, 1.0f });
-        ImGui::PushStyleColor(ImGuiCol_Text,          { 0.94f, 0.88f, 0.78f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.0f, 0.0f, 0.0f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.15f, 0.15f, 0.15f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.35f, 0.35f, 0.35f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.55f, 0.55f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_Text,          { 1.0f, 1.0f, 1.0f, 1.0f });
 
         ImGui::Begin("##loadmenu", nullptr, flags);
 
@@ -407,9 +407,9 @@ LoadMenuAction DrawLoadMenu(int W, int H,
 
                 ImGui::SameLine(0.0f, spacing);
 
-                ImGui::PushStyleColor(ImGuiCol_Button,        { 0.55f, 0.10f, 0.10f, 1.0f });
-                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.72f, 0.18f, 0.18f, 1.0f });
-                ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.80f, 0.25f, 0.25f, 1.0f });
+                ImGui::PushStyleColor(ImGuiCol_Button,        { 0.15f, 0.15f, 0.15f, 1.0f });
+                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.35f, 0.35f, 0.35f, 1.0f });
+                ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.55f, 0.55f, 1.0f });
 
                 if (ImGui::Button("Delete", { deleteW, 34.0f }))
                 {

@@ -294,9 +294,6 @@ static void handleLoadMenu(AppState& appState, Scene* rootScene,
                                                   &selectedIndex,
                                                   &deleteRequested);
 
-    // std::cout << "[[GAMELOADMENU]] : selectedIndex = " << selectedIndex << std::endl;
-    // std::cout << "[[GAMELOADMENU]] : deleteRequested = " << deleteRequested << std::endl;
-
     if (deleteRequested && selectedIndex >= 0
         && selectedIndex < (int)saves.size())
     {
