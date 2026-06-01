@@ -1,25 +1,24 @@
 #ifndef QUEUE_HPP
 #define QUEUE_HPP
-#include "Node.hpp"
 #include <iostream>
 #include <stdexcept>
+#include "DoublyNode.hpp"
 
-namespace dsa
-{
+namespace dsa {
     template <typename Data>
     class Queue
     {
     private:
-        Node<Data>* first;
-        Node<Data>* last;
+        PtrDoublyNode<Data> first;
+        PtrDoublyNode<Data> last;
     public:
         Queue();
         ~Queue();
-        bool isEmpty();
+        bool isEmpty() const;
         void enqueue(Data newData);
         void dequeue();
-        Data peek();
-        void print();
+        Data peek() const;
+        void print() const;
     };
 
     //std::runtime_error is a child class of a higher parent class.

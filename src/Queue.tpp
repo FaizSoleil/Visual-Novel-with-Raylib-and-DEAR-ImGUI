@@ -14,23 +14,23 @@ namespace dsa
     };
     template <typename Data>
     Queue<Data>::~Queue() {
-        Pointer<Data> pCurrent = first;
+        dsa::PtrDoublyNode<Data> pCurrent = first;
         while (pCurrent != nullptr)
         {
-            Pointer<Data> nextNode = pCurrent->getNext();
+            dsa::PtrDoublyNode<Data> nextNode = pCurrent->getNext();
             delete pCurrent;
             pCurrent = nextNode;
         }
     }
 
     template <typename Data>
-    bool Queue<Data>::isEmpty() {
+    bool Queue<Data>::isEmpty() const {
         return (first == nullptr);
     }
 
     template <typename Data>
     void Queue<Data>::enqueue(Data newData) {
-        Pointer<Data> newPtr = new Node<Data>;
+        dsa::PtrDoublyNode<Data> newPtr = new DoublyNode<Data>;
         newPtr->setValue(newData);
 
         if (isEmpty())
@@ -52,7 +52,7 @@ namespace dsa
             throw dsa::QueueException("dequeue() called on an empty Queue.");
         } else if (first == last) 
         {
-            Pointer<Data> pDelete = first;
+            dsa::PtrDoublyNode<Data> pDelete = first;
 
             first = nullptr;
             last = nullptr;
@@ -60,7 +60,7 @@ namespace dsa
             delete pDelete;
         } else
         {
-            Pointer<Data> pDelete = first;
+            dsa::PtrDoublyNode<Data> pDelete = first;
 
             first = first->getNext();
             first->getPrev()->setNext(nullptr);
@@ -71,17 +71,17 @@ namespace dsa
     }
 
     template <typename Data>
-    Data Queue<Data>::peek() {
+    Data Queue<Data>::peek() const {
         if (isEmpty()) throw dsa::QueueException("peek() called on an empty Queue.");
 
         return first->getValue();
     }
 
     template <typename Data>
-    void Queue<Data>::print() {
+    void Queue<Data>::print() const {
         if (isEmpty()) throw dsa::QueueException("print() called on an empty Queue.");
 
-        Pointer<Data> pTraverse = first;
+        dsa::PtrDoublyNode<Data> pTraverse = first;
         while (pTraverse != nullptr)
         {
             std::cout << pTraverse->getValue() << " ";
