@@ -21,7 +21,24 @@ namespace dsa
     TableLine TreeNode::getDialogueLine() const {return dialogueLines.peek();}
     void TreeNode::addChoice(const dsa::Choice& choice) {choicesVector.push_back(choice);}
     void TreeNode::popChoice() {choicesVector.pop_back();}
-    void TreeNode::setChoiceNextScenePtr(dsa::Choice& choice, TreeNode* childNode) {choice.nextScenePtr = childNode;}
+    void TreeNode::connectChoiceNextScenePtr(std::vector<TreeNode*> vectorNodeLookupTable) 
+    {
+        for (auto& fromChoices: choicesVector)
+        {
+            for (const auto& toNodePtr: vectorNodeLookupTable)
+            {
+                if (fromChoices.choice.idNextScene == toNodePtr->getSceneID())
+                {
+                    fromChoices.nextScenePtr = toNodePtr;
+                } else continue;
+            }
+        }
+    }
+
+    dsa::Queue<TableLine> TreeNode::getDialogueQueue() {return dialogueLines;}
+    std::vector<dsa::Choice> TreeNode::getChoiceVector() {return choicesVector;}
+
+
 }
 
 #endif

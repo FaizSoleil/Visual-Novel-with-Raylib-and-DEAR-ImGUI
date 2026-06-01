@@ -29,13 +29,14 @@ namespace dsa {
         std::string getImageFilePath() const;
         void enqueueDialogue(const TableLine newDialogue);
         void dequeueDialogue();
+        dsa::Queue<TableLine> getDialogueQueue();
         TableLine getDialogueLine() const;
+        std::vector<dsa::Choice> getChoiceVector();
         void addChoice(const dsa::Choice& choice);
         void popChoice();
-        void setChoiceNextScenePtr(dsa::Choice& choice, TreeNode* childNode);
+        void connectChoiceNextScenePtr(std::vector<TreeNode*> vectorNodeLookupTable);
     };
 
-    template <typename Data>
     using PtrTreeNode = dsa::TreeNode*;
 }
 
