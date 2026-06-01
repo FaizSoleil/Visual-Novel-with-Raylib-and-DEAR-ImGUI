@@ -299,9 +299,30 @@ NameEntryAction DrawNameEntry(int W, int H, char* nameBuffer, int bufSize)
         ImGui::Text("Enter your name:");
         ImGui::Spacing();
 
-        ImGui::SetKeyboardFocusHere();
+        if (ImGui::IsWindowAppearing())
+                ImGui::SetKeyboardFocusHere();
+
+        // lambda to constrain to player name input
+        auto nameFilter = [](ImGuiInputTextCallbackData* data) -> int {
+        ImWchar c = data->EventChar;
+        bool allowed = (c >= 'A' && c <= 'Z')
+                        || (c >= 'a' && c <= 'z')
+                        || (c >= '0' && c <= '9')
+                        || c == '_'
+                        || c == '-'
+                        || c == ' ';
+        return allowed ? 0 : 1;
+        };
+
+        const int NAME_BUF_SIZE = 30;
+        nameBuffer[NAME_BUF_SIZE] = {};
+        
         ImGui::SetNextItemWidth(winW - 56.0f);
-        bool pressedEnter = ImGui::InputText("##name", nameBuffer, bufSize, ImGuiInputTextFlags_EnterReturnsTrue);
+        bool pressedEnter = ImGui::InputText(
+                "##name", nameBuffer, NAME_BUF_SIZE,
+                ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CallbackCharFilter,
+                nameFilter);
+
         ImGui::Spacing();
 
         const bool nameValid = nameBuffer[0] != '\0';

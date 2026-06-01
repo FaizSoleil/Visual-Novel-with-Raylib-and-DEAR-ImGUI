@@ -52,7 +52,7 @@ std::vector<PlayerSave> renderVisualNovel(Scene* rootScene, std::vector<PlayerSa
 
     static bool loadMenuFromInGame = false;
 
-    static char nameBuffer[64] = {};
+    static char nameBuffer[30] = {};
 
     while (!WindowShouldClose())
     {
