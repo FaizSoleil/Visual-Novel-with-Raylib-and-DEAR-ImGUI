@@ -4,48 +4,51 @@
 #include "rlImGui.h"
 #include "../include/Display.hpp"
 #include "../include/Gameloop.hpp"
+#include "../include/user_defined_data.hpp"
+#include "../include/TreeNode.hpp"
+#include "../include/Stack.hpp"
+#include "../include/Queue.hpp"
 
 // don't ask me how ANY of these work --soleil
 // all images by rotata from pixiv, my deepest gratitude to them, obviously will be replaced later down the line
 
 namespace Display {
     
-Texture2D currentBg = {0};
-int currentLine = 0;   // current dialogue line index within the active scene
+Texture2D current_bg = {0};
 
 // loads background image
 void LoadBackground(const std::string& path)
 {
-        if (currentBg.id != 0)
-                UnloadTexture(currentBg);
+        if (current_bg.id != 0)
+                UnloadTexture(current_bg);
 
-        currentBg = LoadTexture(path.c_str());
+        current_bg = LoadTexture(path.c_str());
 }
 
-// draw currentBg stretched to fill the window
+// draw current_bg stretched to fill the window
 // draw white background if no image
-void DrawBackground(int W, int H)
+void DrawBackground(int w, int h)
 {
-        if (currentBg.id != 0)
-                DrawTexturePro(currentBg,
-                        { 0, 0, (float)currentBg.width, (float)currentBg.height },
-                        { 0, 0, (float)W, (float)H },
+        if (current_bg.id != 0)
+                DrawTexturePro(current_bg,
+                        { 0, 0, (float)current_bg.width, (float)current_bg.height },
+                        { 0, 0, (float)w, (float)h },
                         { 0, 0 }, 0.0f, WHITE);
         else
-            DrawRectangleGradientV(0, 0, W, H,
+            DrawRectangleGradientV(0, 0, w, h,
                     { 255, 255, 255, 255 }, { 255, 255, 255, 255 });
 }
 
 // display main menu
-MainMenuAction DrawMainMenu(int W, int H, bool hasSave)
+MainMenuAction DrawMainMenu(int w, int h, bool has_save)
 {    
         MainMenuAction action = MainMenuAction::NONE;
 
-        const float winW = 340.0f;
-        const float winH = hasSave ? 220.0f : 180.0f;
-        DrawText("INTO THE DEPTHS OF T-HOUSE", W / 15.0f, H * 0.5f - 200.0f, 70, BLACK);
-        ImGui::SetNextWindowPos ({ (W - winW) * 0.5f, (H - winH) * 0.5f }, ImGuiCond_Always);
-        ImGui::SetNextWindowSize({ winW, winH }, ImGuiCond_Always);
+        const float win_w = 340.0f;
+        const float win_h = has_save ? 220.0f : 180.0f;
+        DrawText("INTO THE DEPTHS OF T-HOUSE", w / 15.0f, h * 0.5f - 200.0f, 70, BLACK);
+        ImGui::SetNextWindowPos ({ (w - win_w) * 0.5f, (h - win_h) * 0.5f }, ImGuiCond_Always);
+        ImGui::SetNextWindowSize({ win_w, win_h }, ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(1.0f);
 
         ImGuiWindowFlags flags =
@@ -68,24 +71,24 @@ MainMenuAction DrawMainMenu(int W, int H, bool hasSave)
         ImGui::Separator();
         ImGui::Spacing();
 
-        const float btnW = winW - 60.0f;
+        const float btn_w = win_w - 60.0f;
 
-        if (ImGui::Button("New Game", { btnW, 36.0f }))
+        if (ImGui::Button("New Game", { btn_w, 36.0f }))
                 action = MainMenuAction::NEW_GAME;
 
-        if (!hasSave)
+        if (!has_save)
         {
                 ImGui::BeginDisabled();
-                ImGui::Button("Load Game", { btnW, 36.0f });
+                ImGui::Button("Load Game", { btn_w, 36.0f });
                 ImGui::EndDisabled();
         }
         else
         {
-                if (ImGui::Button("Load Game", { btnW, 36.0f }))
+                if (ImGui::Button("Load Game", { btn_w, 36.0f }))
                         action = MainMenuAction::LOAD_GAME;
         }
 
-        if (ImGui::Button("Quit", { btnW, 36.0f }))
+        if (ImGui::Button("Quit", { btn_w, 36.0f }))
                 action = MainMenuAction::QUIT;
 
         ImGui::End();
@@ -96,16 +99,16 @@ MainMenuAction DrawMainMenu(int W, int H, bool hasSave)
 }
 
 // display menu during main game loop
-InGameMenuAction DrawInGameMenu(int W, bool hasSave)
+InGameMenuAction DrawInGameMenu(int w, bool has_save)
 {
         InGameMenuAction action = InGameMenuAction::NONE;
 
-        const float winW   = 160.0f;
-        const float winH   = hasSave ? 154.0f : 120.0f;
-        const float margin = 16.0f;
+        const float win_w   = 160.0f;
+        const float win_h   = has_save ? 154.0f : 120.0f;
+        const float margin  = 16.0f;
 
-        ImGui::SetNextWindowPos ({ (float)W - winW - margin, margin }, ImGuiCond_Always);
-        ImGui::SetNextWindowSize({ winW, winH }, ImGuiCond_Always);
+        ImGui::SetNextWindowPos ({ (float)w - win_w - margin, margin }, ImGuiCond_Always);
+        ImGui::SetNextWindowSize({ win_w, win_h }, ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(0.85f);
 
         ImGuiWindowFlags flags =
@@ -121,24 +124,24 @@ InGameMenuAction DrawInGameMenu(int W, bool hasSave)
 
         ImGui::Begin("##ingamemenu", nullptr, flags);
 
-        const float btnW = winW - 24.0f;
+        const float btn_w = win_w - 24.0f;
 
-        if (ImGui::Button("Save", { btnW, 30.0f }))
+        if (ImGui::Button("Save", { btn_w, 30.0f }))
                 action = InGameMenuAction::SAVE;
 
-        if (!hasSave)
+        if (!has_save)
         {
                 ImGui::BeginDisabled();
-                ImGui::Button("Load", { btnW, 30.0f });
+                ImGui::Button("Load", { btn_w, 30.0f });
                 ImGui::EndDisabled();
         }
         else
         {
-                if (ImGui::Button("Load", { btnW, 30.0f }))
+                if (ImGui::Button("Load", { btn_w, 30.0f }))
                         action = InGameMenuAction::LOAD;
         }
 
-        if (ImGui::Button("Quit", { btnW, 30.0f }))
+        if (ImGui::Button("Quit", { btn_w, 30.0f }))
                 action = InGameMenuAction::QUIT;
 
         ImGui::End();
@@ -149,14 +152,14 @@ InGameMenuAction DrawInGameMenu(int W, bool hasSave)
 }
 
 // quit confirm window
-QuitConfirmAction DrawQuitConfirm(int W, int H)
+QuitConfirmAction DrawQuitConfirm(int w, int h)
 {
         QuitConfirmAction action = QuitConfirmAction::NONE;
 
-        const float winW = 300.0f;
-        const float winH = 120.0f;
-        ImGui::SetNextWindowPos ({ (W - winW) * 0.5f, (H - winH) * 0.5f }, ImGuiCond_Always);
-        ImGui::SetNextWindowSize({ winW, winH }, ImGuiCond_Always);
+        const float win_w = 300.0f;
+        const float win_h = 120.0f;
+        ImGui::SetNextWindowPos ({ (w - win_w) * 0.5f, (h - win_h) * 0.5f }, ImGuiCond_Always);
+        ImGui::SetNextWindowSize({ win_w, win_h }, ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(1.0f);
 
         ImGuiWindowFlags flags =
@@ -175,14 +178,14 @@ QuitConfirmAction DrawQuitConfirm(int W, int H)
         ImGui::TextWrapped("Quit to main menu? Unsaved progress will be lost.");
         ImGui::Spacing();
 
-        const float halfW = (winW - 48.0f - 8.0f) * 0.5f;
+        const float half_w = (win_w - 48.0f - 8.0f) * 0.5f;
 
-        if (ImGui::Button("Yes", { halfW, 30.0f }))
+        if (ImGui::Button("Yes", { half_w, 30.0f }))
                 action = QuitConfirmAction::CONFIRM;
 
         ImGui::SameLine(0.0f, 8.0f);
 
-        if (ImGui::Button("No", { halfW, 30.0f }))
+        if (ImGui::Button("No", { half_w, 30.0f }))
                 action = QuitConfirmAction::CANCEL;
 
         ImGui::End();
@@ -193,35 +196,38 @@ QuitConfirmAction DrawQuitConfirm(int W, int H)
 }
 
 // returns true when player click to return to the main menu
-bool DrawCredits(int W, int H)
+bool DrawCredits(int w, int h)
 {
 
         // TODO: replace with actual credit content
         const char* line1 = "THAT\"S ALL";
         const char* line2 = "Click anywhere or press Space to return";
 
-        int text1W = MeasureText(line1, 40);
-        int text2W = MeasureText(line2, 20);
+        int text1_w = MeasureText(line1, 40);
+        int text2_w = MeasureText(line2, 20);
 
-        DrawText(line1, (W - text1W) / 2, H / 2 - 40, 40, BLACK);
-        DrawText(line2, (W - text2W) / 2, H / 2 + 20, 20, WHITE);
+        DrawText(line1, (w - text1_w) / 2, h / 2 - 40, 40, BLACK);
+        DrawText(line2, (w - text2_w) / 2, h / 2 + 20, 20, WHITE);
 
         return IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsKeyPressed(KEY_SPACE);
 }
 
 // accursed dialogue box
-bool DrawDialogueBox(const Gameloop::Scene* scene, int W, int H, int* choiceIndexOut, bool showChoices)
+bool DrawDialogueBox(const std::string& line_text,
+                     const std::vector<dsa::Choice>& choices,
+                     int w, int h,
+                     int* choice_index_out, bool show_choices)
 {
-        const float boxH = 200.0f;
-        const float padX = 40.0f;
-        const float boxY = (float)H - boxH - 20.0f;
-        const float boxW = (float)W - padX * 2.0f;
+        const float box_h = 200.0f;
+        const float pad_x = 40.0f;
+        const float box_y = (float)h - box_h - 20.0f;
+        const float box_w = (float)w - pad_x * 2.0f;
 
-        bool advanced   = false;
-        *choiceIndexOut = -1;
+        bool advanced      = false;
+        *choice_index_out  = -1;
 
-        ImGui::SetNextWindowPos ({ padX, boxY }, ImGuiCond_Always);
-        ImGui::SetNextWindowSize({ boxW, boxH }, ImGuiCond_Always);
+        ImGui::SetNextWindowPos ({ pad_x, box_y }, ImGuiCond_Always);
+        ImGui::SetNextWindowSize({ box_w, box_h }, ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(1.0f);
 
         ImGuiWindowFlags flags =
@@ -240,7 +246,7 @@ bool DrawDialogueBox(const Gameloop::Scene* scene, int W, int H, int* choiceInde
 
         ImGui::PushStyleColor(ImGuiCol_Text, { 1.0f, 1.0f, 1.0f, 1.0f });
         ImGui::SetWindowFontScale(1.25f);
-        ImGui::TextWrapped("%s", scene->line_scene[currentLine].c_str());
+        ImGui::TextWrapped("%s", line_text.c_str());
         ImGui::SetWindowFontScale(1.0f);
         ImGui::PopStyleColor();
 
@@ -248,20 +254,20 @@ bool DrawDialogueBox(const Gameloop::Scene* scene, int W, int H, int* choiceInde
         ImGui::Separator();
         ImGui::Spacing();
 
-        if (showChoices)
+        if (show_choices)
         {
-                for (int i = 0; i < (int)scene->choices.size(); i++)
+                for (int i = 0; i < (int)choices.size(); i++)
                 {
-                        if (ImGui::Button(scene->choices[i].body_text.c_str(), { boxW - 56.0f, 28.0f }))
+                        if (ImGui::Button(choices[i].choice.body_text.c_str(), { box_w - 56.0f, 28.0f }))
                         {
-                                *choiceIndexOut = i;
+                                *choice_index_out = i;
                                 advanced = true;
                         }
                 }
         }
         else
         {
-            if (ImGui::InvisibleButton("##advance", { boxW - 56.0f, 32.0f }))
+            if (ImGui::InvisibleButton("##advance", { box_w - 56.0f, 32.0f }))
                     advanced = true;
         }
 
@@ -273,14 +279,14 @@ bool DrawDialogueBox(const Gameloop::Scene* scene, int W, int H, int* choiceInde
 }
 
 // 
-NameEntryAction DrawNameEntry(int W, int H, char* nameBuffer, int bufSize)
+NameEntryAction DrawNameEntry(int w, int h, char* name_buffer, int buf_size)
 {
         NameEntryAction action = NameEntryAction::NONE;
 
-        const float winW = 360.0f;
-        const float winH = 150.0f;
-        ImGui::SetNextWindowPos ({ (W - winW) * 0.5f, (H - winH) * 0.5f }, ImGuiCond_Always);
-        ImGui::SetNextWindowSize({ winW, winH }, ImGuiCond_Always);
+        const float win_w = 360.0f;
+        const float win_h = 150.0f;
+        ImGui::SetNextWindowPos ({ (w - win_w) * 0.5f, (h - win_h) * 0.5f }, ImGuiCond_Always);
+        ImGui::SetNextWindowSize({ win_w, win_h }, ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(1.0f);
 
         ImGuiWindowFlags flags =
@@ -303,7 +309,7 @@ NameEntryAction DrawNameEntry(int W, int H, char* nameBuffer, int bufSize)
                 ImGui::SetKeyboardFocusHere();
 
         // lambda to constrain player name input
-        auto nameFilter = [](ImGuiInputTextCallbackData* data) -> int {
+        auto name_filter = [](ImGuiInputTextCallbackData* data) -> int {
         ImWchar c = data->EventChar;
         bool allowed = (c >= 'A' && c <= 'Z')
                         || (c >= 'a' && c <= 'z')
@@ -314,23 +320,23 @@ NameEntryAction DrawNameEntry(int W, int H, char* nameBuffer, int bufSize)
         return allowed ? 0 : 1;
         };
 
-        const int NAME_BUF_SIZE = 30;
-        nameBuffer[NAME_BUF_SIZE] = {};
+        const int name_buf_size = 30;
+        name_buffer[name_buf_size] = {};
         
-        ImGui::SetNextItemWidth(winW - 56.0f);
-        bool pressedEnter = ImGui::InputText(
-                "##name", nameBuffer, NAME_BUF_SIZE,
+        ImGui::SetNextItemWidth(win_w - 56.0f);
+        bool pressed_enter = ImGui::InputText(
+                "##name", name_buffer, name_buf_size,
                 ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CallbackCharFilter,
-                nameFilter);
+                name_filter);
 
         ImGui::Spacing();
 
-        const bool nameValid = nameBuffer[0] != '\0';
+        const bool name_valid = name_buffer[0] != '\0';
 
-        if (!nameValid) ImGui::BeginDisabled();
-        if (ImGui::Button("Confirm", { winW - 56.0f, 32.0f }) || (pressedEnter && nameValid))
+        if (!name_valid) ImGui::BeginDisabled();
+        if (ImGui::Button("Confirm", { win_w - 56.0f, 32.0f }) || (pressed_enter && name_valid))
                 action = NameEntryAction::CONFIRM;
-        if (!nameValid) ImGui::EndDisabled();
+        if (!name_valid) ImGui::EndDisabled();
 
         ImGui::End();
         ImGui::PopStyleColor(4);
@@ -339,19 +345,19 @@ NameEntryAction DrawNameEntry(int W, int H, char* nameBuffer, int bufSize)
         return action;
 }
 
-LoadMenuAction DrawLoadMenu(int W, int H,
+LoadMenuAction DrawLoadMenu(int w, int h,
                             const std::vector<Gameloop::PlayerSave>& saves,
-                            int* selectedIndex,
-                            bool* deleteRequested)
+                            int* selected_index,
+                            bool* delete_requested)
 {
-        LoadMenuAction action = LoadMenuAction::NONE;
-        *selectedIndex  = -1;
-        *deleteRequested = false;
+        LoadMenuAction action   = LoadMenuAction::NONE;
+        *selected_index         = -1;
+        *delete_requested       = false;
 
-        const float winW = 500.0f;
-        const float winH = 420.0f;
-        ImGui::SetNextWindowPos ({ (W - winW) * 0.5f, (H - winH) * 0.5f }, ImGuiCond_Always);
-        ImGui::SetNextWindowSize({ winW, winH }, ImGuiCond_Always);
+        const float win_w = 500.0f;
+        const float win_h = 420.0f;
+        ImGui::SetNextWindowPos ({ (w - win_w) * 0.5f, (h - win_h) * 0.5f }, ImGuiCond_Always);
+        ImGui::SetNextWindowSize({ win_w, win_h }, ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(1.0f);
 
         ImGuiWindowFlags flags =
@@ -374,8 +380,8 @@ LoadMenuAction DrawLoadMenu(int W, int H,
         ImGui::Separator();
         ImGui::Spacing();
 
-        const float footerH = 50.0f;
-        ImGui::BeginChild("##savelist", { winW - 48.0f, winH - 110.0f }, true);
+        const float footer_h = 50.0f;
+        ImGui::BeginChild("##savelist", { win_w - 48.0f, win_h - 110.0f }, true);
 
         if (saves.empty())
         {
@@ -387,19 +393,19 @@ LoadMenuAction DrawLoadMenu(int W, int H,
                 {
                 ImGui::PushID(i);
 
-                const float deleteW  = 70.0f;
-                const float spacing  = 8.0f;
+                const float delete_w  = 70.0f;
+                const float spacing   = 8.0f;
 
-                const float availW   = ImGui::GetContentRegionAvail().x;
-                const float loadBtnW = availW - deleteW - spacing;
+                const float avail_w   = ImGui::GetContentRegionAvail().x;
+                const float load_btn_w = avail_w - delete_w - spacing;
 
                 char label[128];
                 snprintf(label, sizeof(label), "Slot %d: %s in %s",
                         i + 1, saves[i].player_name.c_str(), saves[i].id_scene.c_str());
 
-                if (ImGui::Button(label, { loadBtnW, 34.0f }))
+                if (ImGui::Button(label, { load_btn_w, 34.0f }))
                 {
-                        *selectedIndex = i;
+                        *selected_index = i;
                         action = LoadMenuAction::LOAD;
                         ImGui::PopID();
                         break;
@@ -411,10 +417,10 @@ LoadMenuAction DrawLoadMenu(int W, int H,
                 ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.35f, 0.35f, 0.35f, 1.0f });
                 ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.55f, 0.55f, 1.0f });
 
-                if (ImGui::Button("Delete", { deleteW, 34.0f }))
+                if (ImGui::Button("Delete", { delete_w, 34.0f }))
                 {
-                        *selectedIndex   = i;
-                        *deleteRequested = true;
+                        *selected_index   = i;
+                        *delete_requested = true;
                         // action = LoadMenuAction::NONE; // unnecessary.. but the program breaks SOMETIMES if this isn't here?????
                         ImGui::PopStyleColor(3);
                         ImGui::PopID();
@@ -432,7 +438,7 @@ LoadMenuAction DrawLoadMenu(int W, int H,
 
         ImGui::Spacing();
 
-        if (ImGui::Button("Back", { winW - 48.0f, 32.0f }))
+        if (ImGui::Button("Back", { win_w - 48.0f, 32.0f }))
                 action = LoadMenuAction::BACK;
 
         ImGui::End();

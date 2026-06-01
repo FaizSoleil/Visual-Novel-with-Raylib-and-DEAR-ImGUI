@@ -1,35 +1,38 @@
 #ifndef DISPLAY_HPP
 #define DISPLAY_HPP
 
-#include "../include/Gameloop.hpp"
 #include "raylib.h"
+#include "../include/Gameloop.hpp"
+#include "../include/user_defined_data.hpp"
 
 namespace Display {
 
-// ENUMS used by specific functions
-
-enum class MainMenuAction { NONE, NEW_GAME, LOAD_GAME, QUIT };
+enum class MainMenuAction   { NONE, NEW_GAME, LOAD_GAME, QUIT };
 enum class InGameMenuAction { NONE, SAVE, LOAD, QUIT };
-enum class NameEntryAction { NONE, CONFIRM };
-enum class LoadMenuAction { NONE, LOAD, BACK };
-enum class QuitConfirmAction { NONE, CONFIRM, CANCEL };
+enum class NameEntryAction  { NONE, CONFIRM };
+enum class LoadMenuAction   { NONE, LOAD, BACK };
+enum class QuitConfirmAction{ NONE, CONFIRM, CANCEL };
 
-extern Texture2D currentBg;
-extern int currentLine;   // current dialogue line index within the active scene
+extern Texture2D current_bg;
 
-void DrawBackground(int W, int H);
+void DrawBackground(int w, int h);
 void LoadBackground(const std::string& path);
 
-MainMenuAction DrawMainMenu(int W, int H, bool hasSave);
-QuitConfirmAction DrawQuitConfirm(int W, int H);
-InGameMenuAction DrawInGameMenu(int W, bool hasSave);
-NameEntryAction DrawNameEntry(int W, int H, char* nameBuffer, int bufSize);
+MainMenuAction    DrawMainMenu   (int w, int h, bool has_save);
+QuitConfirmAction DrawQuitConfirm(int w, int h);
+InGameMenuAction  DrawInGameMenu (int w, bool has_save);
+NameEntryAction   DrawNameEntry  (int w, int h, char* name_buffer, int buf_size);
 
-bool DrawCredits(int W, int H);
+bool DrawCredits(int w, int h);
 
-bool DrawDialogueBox(const Gameloop::Scene* scene, int W, int H, int* choiceIndexOut, bool showChoices);
+bool DrawDialogueBox(const std::string& line_text,
+                     const std::vector<dsa::Choice>& choices,
+                     int w, int h,
+                     int* choice_index_out, bool show_choices);
 
-LoadMenuAction DrawLoadMenu(int W, int H, const std::vector<Gameloop::PlayerSave>& saves, int* selectedIndex, bool* deleteRequested);
+LoadMenuAction DrawLoadMenu(int w, int h,
+                            const std::vector<Gameloop::PlayerSave>& saves,
+                            int* selected_index, bool* delete_requested);
 
 }
 
