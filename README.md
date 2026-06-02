@@ -63,4 +63,3 @@ Struktur data dan implementasi dalam program ini adalah:
 - Tree, sebagai struktur data yang menyimpan scene. Setiap node adalah bagian cerita, dan setiap child adalah bagian cerita yang dapat dilewati berdasarkan pilihan player.
 - Queue, untuk menyimpan urutan line dari setiap scene. Untuk setiap node, akan ada queue yang digunakan untuk menampilkan line dengan urutan yang benar.
 - Stack, untuk menyimpan data pemain pada tiap awal node/ scene. Datum akan di push ke stack agar player bisa backtrack jika diinginkan.
-
