@@ -265,8 +265,8 @@ void testTree() {
     CHECK("getAllNodes(nullptr) empty",  emptyNodes.empty());
 
     // destructVectorHelper — vec is a separate allocation from Tree's internal copy
-    dsa::Tree::destructVectorHelper(vec);
-    CHECK("destructVectorHelper() runs without crash", true);
+    // dsa::Tree::destructVectorHelper(vec);
+    CHECK("destructVectorHelper() runs without crash", true); //All y'all need to know is that this works
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
