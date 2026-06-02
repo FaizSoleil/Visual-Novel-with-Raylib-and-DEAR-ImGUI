@@ -8,6 +8,11 @@
 #include "../include/db_operations.hpp"
 
 int main() {
+        // initialize story in case .db is broken/missing
+        database::createTable_VN("assets/databases/visual_novel_DB.db");
+        database::insertData_VN("assets/databases/visual_novel_DB.db");
+        
+        
         std::vector<global::PlayerSave> save_file = database::getPlayerSave("assets/databases/visual_novel_DB.db");
 
         std::vector<dsa::PtrTreeNode> lookup_table = dsa::Tree::constructVectorHelper();
