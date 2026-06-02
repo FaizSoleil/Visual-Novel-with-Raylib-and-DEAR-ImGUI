@@ -30,7 +30,7 @@ enum class AppState
 static void handleMainMenu(AppState& app_state, bool& show_quit_confirm, char* name_buffer, bool has_save, bool& load_menu_from_in_game);
 static void handleNameEntry(AppState& app_state, dsa::Tree* scene_tree, dsa::PtrTreeNode& active_scene, dsa::Queue<global::TableLine>& playback_queue, global::PlayerSave& player_save, char* name_buffer, size_t name_buffer_size);
 static void handleInGameOverlay(AppState& app_state, bool& show_quit_confirm, bool& has_save, global::PlayerSave& player_save, std::vector<global::PlayerSave>& saves, InGameMenuAction ig_action);
-static void handleGameLoop(AppState& app_state, dsa::PtrTreeNode& active_scene, dsa::Queue<global::TableLine>& playback_queue, global::PlayerSave& player_save, bool& show_quit_confirm, bool& has_save, std::vector<global::PlayerSave>& saves, dsa::Stack<std::string>& history_stack, bool& show_history);
+static void handleGameLoop(AppState& app_state, dsa::PtrTreeNode& active_scene, dsa::Queue<global::TableLine>& playback_queue, global::PlayerSave& player_save, bool& show_quit_confirm, bool& has_save, std::vector<global::PlayerSave>& saves, dsa::Stack<std::string>& history_stack, bool& show_history, Music music);
 static void handleLoadMenu(AppState& app_state, dsa::Tree* scene_tree, dsa::PtrTreeNode& active_scene, dsa::Queue<global::TableLine>& playback_queue, global::PlayerSave& player_save, std::vector<global::PlayerSave>& saves, bool& has_save, bool from_in_game);
 static void handleCredits(AppState& app_state);
 
@@ -46,7 +46,7 @@ static void rebuildPlaybackQueue(dsa::PtrTreeNode node, dsa::Queue<global::Table
 std::vector<global::PlayerSave> renderVisualNovel(dsa::Tree* scene_tree, std::vector<global::PlayerSave> player_save)
 {
     InitWindow(1280, 720, "Tyson House");
-    SetTargetFPS(120);
+    SetTargetFPS(60);
     SetExitKey(KEY_NULL);
 
     rlImGuiSetup(true);
@@ -54,12 +54,12 @@ std::vector<global::PlayerSave> renderVisualNovel(dsa::Tree* scene_tree, std::ve
 
     Music music = LoadMusicStream("assets/music.mp3");
     PlayMusicStream(music);
-    LoadBackground("assets/img/test_bg_img.png");
+    LoadBackground("assets/img/dark_sky.jpg");
 
     AppState                      app_state             = AppState::MAIN_MENU;
     dsa::PtrTreeNode              active_scene          = nullptr;
     dsa::Queue<global::TableLine> playback_queue        = {};
-    global::PlayerSave                    player_save_current   = {};
+    global::PlayerSave            player_save_current   = {};
     bool                          has_save              = !player_save.empty();
     bool                          show_quit_confirm     = false;
     dsa::Stack<std::string>       history_stack         = {};
@@ -81,36 +81,38 @@ std::vector<global::PlayerSave> renderVisualNovel(dsa::Tree* scene_tree, std::ve
         DrawBackground(GetScreenWidth(), GetScreenHeight());
         rlImGuiBegin();
 
+        // for reporting frame spikes
+        float dt = GetFrameTime();
+        if (dt > 0.05f) // over 50 ms
+        {
+            std::cout << "Spike: " << dt * 1000 << " ms\n";
+        }
+
         switch (app_state)
         {
             case AppState::MAIN_MENU:
-                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
                     handleMainMenu(app_state, show_quit_confirm, name_buffer, has_save, load_menu_from_in_game);
                     break;
 
             case AppState::NAME_ENTRY:
-                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
                     handleNameEntry(app_state, scene_tree, active_scene,
                                     playback_queue, player_save_current,
                                     name_buffer, sizeof(name_buffer));
                     break;
 
             case AppState::GAME_LOOP:
-                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
                     handleGameLoop(app_state, active_scene, playback_queue,
                                 player_save_current, show_quit_confirm,
-                                has_save, player_save, history_stack, show_history);
+                                has_save, player_save, history_stack, show_history, music);
                     break;
             
             case AppState::LOAD_MENU:
-                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
                     handleLoadMenu(app_state, scene_tree, active_scene,
                                 playback_queue, player_save_current,
                                 player_save, has_save, false);
                     break;
 
             case AppState::CREDITS:
-                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
                     handleCredits(app_state);
                     break;
 
@@ -190,15 +192,20 @@ static void handleNameEntry(AppState& app_state, dsa::Tree* scene_tree,
 static void advanceScene(dsa::PtrTreeNode& active_scene,
                          dsa::Queue<global::TableLine>& playback_queue,
                          global::PlayerSave& player_save,
-                         AppState& app_state, int choice_index)
+                         AppState& app_state, int choice_index,
+                         Music music /*audio stutter handler*/
+                        )
 {
+    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
     if (choice_index >= 0)
     {
         std::vector<dsa::Choice> choices = active_scene->getChoiceVector();
         dsa::PtrTreeNode next = choices[choice_index].nextScenePtr;
+        UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
 
         if (next == nullptr)
         {
+            UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
             app_state = AppState::CREDITS;
             return;
         }
@@ -207,6 +214,7 @@ static void advanceScene(dsa::PtrTreeNode& active_scene,
         player_save.id_scene = active_scene->getSceneID();
 
         if (!active_scene->getImageFilePath().empty())
+            UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
             LoadBackground(active_scene->getImageFilePath());
 
         rebuildPlaybackQueue(active_scene, playback_queue);
@@ -217,6 +225,7 @@ static void advanceScene(dsa::PtrTreeNode& active_scene,
 
     if (playback_queue.isEmpty())
     {
+        UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
         if (active_scene->getChoiceVector().empty())
             app_state = AppState::CREDITS;
     }
@@ -275,8 +284,10 @@ static void handleGameLoop(AppState& app_state, dsa::PtrTreeNode& active_scene,
                            dsa::Queue<global::TableLine>& playback_queue,
                            global::PlayerSave& player_save, bool& show_quit_confirm,
                            bool& has_save, std::vector<global::PlayerSave>& saves,
-                           dsa::Stack<std::string>& history_stack, bool& show_history)
+                           dsa::Stack<std::string>& history_stack, bool& show_history, Music music)
 {
+    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
+
         if (!active_scene)
                 return;
 
@@ -308,8 +319,9 @@ static void handleGameLoop(AppState& app_state, dsa::PtrTreeNode& active_scene,
 
         if (advance)
         {
+                UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
                 history_stack.push(line_text);
-                advanceScene(active_scene, playback_queue, player_save, app_state, choice_index);
+                advanceScene(active_scene, playback_queue, player_save, app_state, choice_index, music);
         }
 
         InGameMenuAction ig_action = InGameMenuAction::NONE;
