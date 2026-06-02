@@ -12,9 +12,9 @@ using global::TableChoice;
 namespace dsa {
     class TreeNode {
         private:
-        TableScene sceneMetadata;
-        dsa::Queue<TableLine> dialogueLines;
-        std::vector<dsa::Choice> choicesVector;
+        TableScene sceneMetadata_;
+        dsa::Queue<TableLine> dialogueLines_;
+        std::vector<dsa::Choice> choicesVector_;
         
         public:
         TreeNode(){};
