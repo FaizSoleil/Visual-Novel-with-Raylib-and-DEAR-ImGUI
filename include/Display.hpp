@@ -8,10 +8,13 @@
 namespace Display {
 
 enum class MainMenuAction   { NONE, NEW_GAME, LOAD_GAME, QUIT };
-enum class InGameMenuAction { NONE, SAVE, LOAD, QUIT };
+enum class InGameMenuAction { NONE, SAVE, LOAD, HISTORY, QUIT };
 enum class NameEntryAction  { NONE, CONFIRM };
 enum class LoadMenuAction   { NONE, LOAD, BACK };
 enum class QuitConfirmAction{ NONE, CONFIRM, CANCEL };
+enum class HistoryMenuAction { NONE, BACK };
+
+
 
 extern Texture2D current_bg;
 
@@ -33,6 +36,9 @@ bool DrawDialogueBox(const std::string& line_text,
 LoadMenuAction DrawLoadMenu(int w, int h,
                             const std::vector<Gameloop::PlayerSave>& saves,
                             int* selected_index, bool* delete_requested);
+
+HistoryMenuAction DrawHistoryMenu(int w, int h,
+                                  const dsa::Stack<std::string>& history_stack);
 
 }
 

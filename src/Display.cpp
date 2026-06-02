@@ -104,7 +104,7 @@ InGameMenuAction DrawInGameMenu(int w, bool has_save)
         InGameMenuAction action = InGameMenuAction::NONE;
 
         const float win_w   = 160.0f;
-        const float win_h   = has_save ? 154.0f : 120.0f;
+        const float win_h   = has_save ? 188.0f : 154.0f;
         const float margin  = 16.0f;
 
         ImGui::SetNextWindowPos ({ (float)w - win_w - margin, margin }, ImGuiCond_Always);
@@ -132,7 +132,7 @@ InGameMenuAction DrawInGameMenu(int w, bool has_save)
         if (!has_save)
         {
                 ImGui::BeginDisabled();
-                ImGui::Button("Load", { btn_w, 30.0f });
+                ImGui::Button("Load##disabled", { btn_w, 30.0f });
                 ImGui::EndDisabled();
         }
         else
@@ -140,6 +140,9 @@ InGameMenuAction DrawInGameMenu(int w, bool has_save)
                 if (ImGui::Button("Load", { btn_w, 30.0f }))
                         action = InGameMenuAction::LOAD;
         }
+
+        if (ImGui::Button("History", { btn_w, 30.0f }))
+                action = InGameMenuAction::HISTORY;
 
         if (ImGui::Button("Quit", { btn_w, 30.0f }))
                 action = InGameMenuAction::QUIT;
@@ -440,6 +443,73 @@ LoadMenuAction DrawLoadMenu(int w, int h,
 
         if (ImGui::Button("Back", { win_w - 48.0f, 32.0f }))
                 action = LoadMenuAction::BACK;
+
+        ImGui::End();
+        ImGui::PopStyleColor(5);
+        ImGui::PopStyleVar(1);
+
+        return action;
+}
+
+HistoryMenuAction DrawHistoryMenu(int w, int h,
+                                  const dsa::Stack<std::string>& history_stack)
+{
+        HistoryMenuAction action = HistoryMenuAction::NONE;
+
+        const float win_w = 500.0f;
+        const float win_h = 420.0f;
+        ImGui::SetNextWindowPos ({ (w - win_w) * 0.5f, (h - win_h) * 0.5f }, ImGuiCond_Always);
+        ImGui::SetNextWindowSize({ win_w, win_h }, ImGuiCond_Always);
+        ImGui::SetNextWindowBgAlpha(1.0f);
+
+        ImGuiWindowFlags flags =
+                ImGuiWindowFlags_NoTitleBar  | ImGuiWindowFlags_NoResize |
+                ImGuiWindowFlags_NoMove      | ImGuiWindowFlags_NoCollapse;
+
+        ImGui::PushStyleVar  (ImGuiStyleVar_WindowPadding,  { 24.0f, 20.0f });
+        ImGui::PushStyleColor(ImGuiCol_WindowBg,      { 0.0f, 0.0f, 0.0f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_Button,        { 0.15f, 0.15f, 0.15f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, { 0.35f, 0.35f, 0.35f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  { 0.55f, 0.55f, 0.55f, 1.0f });
+        ImGui::PushStyleColor(ImGuiCol_Text,          { 1.0f, 1.0f, 1.0f, 1.0f });
+
+        ImGui::Begin("##historymenu", nullptr, flags);
+
+        ImGui::SetWindowFontScale(1.3f);
+        ImGui::Text("History");
+        ImGui::SetWindowFontScale(1.0f);
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Spacing();
+
+        ImGui::BeginChild("##historylist", { win_w - 48.0f, win_h - 110.0f }, true);
+
+        if (history_stack.isEmpty())
+        {
+                ImGui::TextDisabled("No history yet.");
+        }
+        else
+        {
+                // iterate a copy so we don't mutate the real stack
+                dsa::Stack<std::string> probe = history_stack;
+                int index = 0;
+                while (!probe.isEmpty())
+                {
+                        ImGui::PushID(index);
+                        ImGui::TextWrapped("%s", probe.peek().c_str());
+                        ImGui::Spacing();
+                        probe.pop();
+                        ImGui::PopID();
+                        index++;
+                }
+        }
+
+        ImGui::EndChild();
+
+        ImGui::Spacing();
+
+        if (ImGui::Button("Back", { win_w - 48.0f, 32.0f }))
+                action = HistoryMenuAction::BACK;
 
         ImGui::End();
         ImGui::PopStyleColor(5);
