@@ -1,34 +1,27 @@
-#ifndef STACK_TPP
-#define STACK_TPP
+#ifndef STACK_TPP //this definition can be named anything really
+#define STACK_TPP //Also, the .tpp extension can be modify to anything u bloody want.
 
 #ifdef __INTELLISENSE__
 #include "../include/Stack.hpp"
-#endif
-
+#endif //This here so the real-time error checker stops putting red squiggles error here.
+// DO NOT include "Stack.hpp" for real in this file. Circular include may happen.
 namespace dsa
 {
     template <typename Data>
     Stack<Data>::Stack() {
-        first = nullptr;
-        last = nullptr;
-    };
-    template <typename Data>
-    Stack<Data>::~Stack() {
-        PtrDoublyNode<Data> pCurrent = first;
-        while (pCurrent != nullptr)
-        {
-            PtrDoublyNode<Data> nextNode = pCurrent->getNext();
-            delete pCurrent;
-            pCurrent = nextNode;
-        }
+        list_.setFirst(nullptr);
+        list_.setLast(nullptr);
     }
+    
+    template <typename Data>
+    Stack<Data>::~Stack() {} 
 
     template <typename Data>
     Stack<Data>::Stack(const Stack& other) {
-        first = nullptr;
-        last = nullptr;
+        list_.setFirst(nullptr);
+        list_.setLast(nullptr);
 
-        PtrDoublyNode<Data> currentTemp = other.first;
+        PtrDoublyNode<Data> currentTemp = other.list_.getFirst();
 
         while(currentTemp != nullptr)
         {
@@ -42,10 +35,10 @@ namespace dsa
     {
         if (this == &other) return *this; //self assignment check
 
-        while (!isEmpty()) //empty current queue
+        while (!isEmpty()) //empty current Stack
             pop();
 
-        auto current = other.first;
+        auto current = other.list_.getFirst();
 
         while (current != nullptr)
         {
@@ -53,131 +46,32 @@ namespace dsa
             current = current->getNext();
         }
 
-        return *this; // this is a pointer to the current object, which is the one being assigned. q2 = q1. this == &q2, other == &q1
+        return *this; // this is a pointer to the current object, which is the one being assigned.
     }
 
     template <typename Data>
     bool Stack<Data>::isEmpty() const {
-        return (first == nullptr);
+        return list_.isEmpty();
     }
 
     template <typename Data>
     void Stack<Data>::push(Data newData) {
-        PtrDoublyNode<Data> newPtr = new DoublyNode<Data>;
-        newPtr->setValue(newData);
-
-        if (isEmpty())
-        {
-            first = newPtr;
-            last = newPtr;
-        } else
-        {
-            newPtr->setNext(first);
-            first->setPrev(newPtr);
-            first = newPtr;
-        }
+        list_.insertFirst(newData);
     }
 
     template <typename Data>
     void Stack<Data>::pop() {
-        if (isEmpty())
-        {
-            throw StackException("pop() called on an empty Stack.");
-        } else if (first == last) 
-        {
-            PtrDoublyNode<Data> pDelete = first;
-
-            first = nullptr;
-            last = nullptr;
-
-            delete pDelete;
-        } else
-        {
-            PtrDoublyNode<Data> pDelete = first;
-
-            first = first->getNext();
-            first->getPrev()->setNext(nullptr);
-            first->setPrev(nullptr);
-
-            delete pDelete;
-        }
+        list_.deleteFirst();
     }
 
     template <typename Data>
     Data Stack<Data>::peek() const {
-        if (isEmpty()) throw StackException("peek() called on an empty Stack.");
-        return first->getValue();
+        return list_.peek();
     }
 
     template <typename Data>
     void Stack<Data>::print() const {
-        if (isEmpty()) throw StackException("print() called on an empty Stack.");
-
-        PtrDoublyNode<Data> pTraverse = first;
-        while (pTraverse != nullptr)
-        {
-            std::cout << pTraverse->getValue() << " ";
-            
-            pTraverse = pTraverse->getNext();
-        }
-        std::cout << std::endl;
-    }
-
-    template <typename Data>
-    Stack<Data>::Stack(const Stack<Data>& other)
-    {
-        first = nullptr;
-        last  = nullptr;
-
-        if (other.isEmpty())
-            return;
-
-        // walk other from top to bottom, collect into a temporary array,
-        // then push in reverse so order is preserved
-        std::vector<Data> temp;
-        PtrDoublyNode<Data> pTraverse = other.first;
-        while (pTraverse != nullptr)
-        {
-            temp.push_back(pTraverse->getValue());
-            pTraverse = pTraverse->getNext();
-        }
-
-        for (int i = (int)temp.size() - 1; i >= 0; i--)
-            push(temp[i]);
-    }
-
-    template <typename Data>
-    Stack<Data>& Stack<Data>::operator=(const Stack<Data>& other)
-    {
-        if (this == &other)
-            return *this;
-
-        // clear existing nodes
-        PtrDoublyNode<Data> pCurrent = first;
-        while (pCurrent != nullptr)
-        {
-            PtrDoublyNode<Data> nextNode = pCurrent->getNext();
-            delete pCurrent;
-            pCurrent = nextNode;
-        }
-        first = nullptr;
-        last  = nullptr;
-
-        if (other.isEmpty())
-            return *this;
-
-        std::vector<Data> temp;
-        PtrDoublyNode<Data> pTraverse = other.first;
-        while (pTraverse != nullptr)
-        {
-            temp.push_back(pTraverse->getValue());
-            pTraverse = pTraverse->getNext();
-        }
-
-        for (int i = (int)temp.size() - 1; i >= 0; i--)
-            push(temp[i]);
-
-        return *this;
+        list_.print();
     }
 }
 

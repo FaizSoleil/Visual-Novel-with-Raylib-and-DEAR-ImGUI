@@ -2,16 +2,14 @@
 #define STACK_HPP
 #include <iostream>
 #include <stdexcept>
-#include "DoublyNode.hpp"
+#include "DoublyLinkedList.hpp"
 
-namespace dsa
-{
+namespace dsa { //important concept for TS -> ownership, copying, aliasing, and probably many more idk.
     template <typename Data>
     class Stack
     {
     private:
-        PtrDoublyNode<Data> first;
-        PtrDoublyNode<Data> last;
+        DoublyLinkedList<Data> list_;
     public:
         Stack();
         ~Stack();
@@ -20,15 +18,8 @@ namespace dsa
         void pop();
         Data peek() const;
         void print() const;
-        Stack(const Stack& other); //copy constructor         
-        Stack& operator=(const Stack&);//copy assignment operator
-    };
-
-    class StackException : public std::runtime_error {
-    public:
-        StackException(const std::string& msg)
-            : std::runtime_error(msg)
-        {}
+        Stack(const Stack& other); 
+        Stack& operator=(const Stack&);
     };
 }
 

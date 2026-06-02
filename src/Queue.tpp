@@ -9,26 +9,19 @@ namespace dsa
 {
     template <typename Data>
     Queue<Data>::Queue() {
-        first = nullptr;
-        last = nullptr;
-    };
-    template <typename Data>
-    Queue<Data>::~Queue() {
-        dsa::PtrDoublyNode<Data> pCurrent = first;
-        while (pCurrent != nullptr)
-        {
-            dsa::PtrDoublyNode<Data> nextNode = pCurrent->getNext();
-            delete pCurrent;
-            pCurrent = nextNode;
-        }
+        list_.setFirst(nullptr);
+        list_.setLast(nullptr);
     }
-
+    
+    template <typename Data>
+    Queue<Data>::~Queue(){} //empty to prevent double free (This error is, as the error exceeds the limit of exasperatingly indiscernible, even with a debugger!!!) Like, holyyyyyyyy, exasperatingly indiscernible is a goddamn understatemnt, how the hell am I supposed to know that I had double freed this goddamned forsakened thingamabob. I HIGH KEY HATE raw pointers, no wonder C/C++ is considered to be one if if not the most unsafe language. I mean, having access to play around with raw memory is incredible but man, just use RUST/GO or smtg.
+    
     template <typename Data>
     Queue<Data>::Queue(const Queue& other) {
-        first = nullptr;
-        last = nullptr;
+        list_.setFirst(nullptr);
+        list_.setLast(nullptr);
 
-        PtrDoublyNode<Data> currentTemp = other.first;
+        PtrDoublyNode<Data> currentTemp = other.list_.getFirst();
 
         while(currentTemp != nullptr)
         {
@@ -45,7 +38,7 @@ namespace dsa
         while (!isEmpty()) //empty current queue
             dequeue();
 
-        auto current = other.first;
+        auto current = other.list_.getFirst();
 
         while (current != nullptr)
         {
@@ -58,98 +51,27 @@ namespace dsa
 
     template <typename Data>
     bool Queue<Data>::isEmpty() const {
-        return (first == nullptr);
+        return list_.isEmpty();
     }
 
     template <typename Data>
     void Queue<Data>::enqueue(Data newData) {
-        dsa::PtrDoublyNode<Data> newPtr = new DoublyNode<Data>;
-        newPtr->setValue(newData);
-
-        if (isEmpty())
-        {
-            first = newPtr;
-            last = newPtr;
-        } else
-        {
-            last->setNext(newPtr);
-            newPtr->setPrev(last);
-            last = newPtr;
-        }
+        list_.insertLast(newData);
     }
 
     template <typename Data>
     void Queue<Data>::dequeue() {
-        if (isEmpty())
-        {
-            throw dsa::QueueException("dequeue() called on an empty Queue.");
-        } else if (first == last) 
-        {
-            dsa::PtrDoublyNode<Data> pDelete = first;
-
-            first = nullptr;
-            last = nullptr;
-
-            delete pDelete;
-        } else
-        {
-            dsa::PtrDoublyNode<Data> pDelete = first;
-
-            first = first->getNext();
-            first->getPrev()->setNext(nullptr);
-            first->setPrev(nullptr);
-
-            delete pDelete;
-        }
+        list_.deleteFirst();
     }
 
     template <typename Data>
     Data Queue<Data>::peek() const {
-        if (isEmpty()) throw dsa::QueueException("peek() called on an empty Queue.");
-
-        return first->getValue();
+        return list_.peek();
     }
 
     template <typename Data>
     void Queue<Data>::print() const {
-        if (isEmpty()) throw dsa::QueueException("print() called on an empty Queue.");
-
-        dsa::PtrDoublyNode<Data> pTraverse = first;
-        while (pTraverse != nullptr)
-        {
-            std::cout << pTraverse->getValue() << " ";
-            
-            pTraverse = pTraverse->getNext();
-        }
-        std::cout << std::endl;
-    }
-
-    template <typename Data>
-    Queue<Data>::Queue(const Queue<Data>& other) : first(nullptr), last(nullptr)
-    {
-        PtrDoublyNode<Data> p_traverse = other.first;
-        while (p_traverse != nullptr)
-        {
-            enqueue(p_traverse->getValue());
-            p_traverse = p_traverse->getNext();
-        }
-    }
-
-    template <typename Data>
-    Queue<Data>& Queue<Data>::operator=(const Queue<Data>& other)
-    {
-        if (this == &other) return *this;
-
-        while (!isEmpty()) dequeue();
-
-        PtrDoublyNode<Data> p_traverse = other.first;
-        while (p_traverse != nullptr)
-        {
-            enqueue(p_traverse->getValue());
-            p_traverse = p_traverse->getNext();
-        }
-
-        return *this;
+        list_.print();
     }
 }
 
