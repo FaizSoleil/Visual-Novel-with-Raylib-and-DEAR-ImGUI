@@ -8,11 +8,11 @@ namespace dsa {
     template <typename Data>
     class DoublyNode {
     private:
-        DoublyNode* next;
-        DoublyNode* prev;
-        Data data;
+        DoublyNode* next_;
+        DoublyNode* prev_;
+        Data data_;
     public:
-        DoublyNode() : next(nullptr), prev(nullptr) {} // default constructor and sets next & prev before the constructor runs
+        DoublyNode() : next_(nullptr), prev_(nullptr) {} // default constructor and sets next & prev before the constructor runs
 
         void setNext(DoublyNode* ptr);
         DoublyNode* getNext() const;
