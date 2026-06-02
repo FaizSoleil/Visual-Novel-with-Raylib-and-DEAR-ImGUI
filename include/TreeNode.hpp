@@ -18,7 +18,7 @@ namespace dsa {
         
         public:
         TreeNode(){};
-        ~TreeNode(){};
+        ~TreeNode();
         void setScene(const TableScene newScene);
         TableScene getScene() const;
         void setSceneID(const std::string newID);

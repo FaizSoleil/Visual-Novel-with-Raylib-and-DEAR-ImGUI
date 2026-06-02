@@ -1,6 +1,3 @@
-#ifndef TREE_NODE_TPP
-#define TREE_NODE_TPP
-
 #include "../include/TreeNode.hpp"
 using global::TableScene;
 using global::TableLine;
@@ -8,6 +5,8 @@ using global::TableChoice;
 
 namespace dsa 
 {
+    TreeNode::~TreeNode() {
+    }
     void TreeNode::setScene(const TableScene newScene) {sceneMetadata = newScene;}
     TableScene TreeNode::getScene() const {return sceneMetadata;}
     void TreeNode::setSceneID(const std::string newID) {sceneMetadata.id = newID;}
@@ -37,8 +36,4 @@ namespace dsa
 
     dsa::Queue<TableLine> TreeNode::getDialogueQueue() {return dialogueLines;}
     std::vector<dsa::Choice> TreeNode::getChoiceVector() {return choicesVector;}
-
-
 }
-
-#endif

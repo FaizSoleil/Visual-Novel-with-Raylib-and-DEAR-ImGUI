@@ -17,7 +17,7 @@ namespace global {
     struct TableLine 
     {
         std::string id;
-        std::string idScene; 
+        std::string idScene;
         std::string bodyText;
         int lineOrder;
     };
@@ -43,7 +43,7 @@ namespace dsa{
         {}
     };
 
-    inline Choice choiceConvert (const Choice& globalChoice) {
+    inline Choice choiceConvert (const global::TableChoice& globalChoice) {
         return dsa::Choice(globalChoice);
     }
 }    
