@@ -1,4 +1,4 @@
-#include <cmath>
+#include <iostream>
 #include <string>
 #include <vector>
 #include "raylib.h"
@@ -6,6 +6,11 @@
 #include "imgui.h"
 #include "../include/Gameloop.hpp"
 #include "../include/Display.hpp"
+#include "../include/user_defined_data.hpp"
+#include "../include/TreeNode.hpp"
+#include "../include/Stack.hpp"
+#include "../include/Queue.hpp"
+#include "../include/Tree.hpp"
 
 using namespace Display;
 
@@ -17,195 +22,102 @@ enum class AppState
     MAIN_MENU,
     NAME_ENTRY,
     GAME_LOOP,
+    LOAD_MENU,
     CREDITS,
+    EXIT
 };
 
-static Scene* FindSceneById(Scene* root, const std::string& id);
-bool IsLastLine(const Scene* scene, int currentLine);
-bool SceneHasChoices(const Scene* scene);
+static void handleMainMenu(AppState& app_state, bool& show_quit_confirm, char* name_buffer, bool has_save, bool& load_menu_from_in_game);
+static void handleNameEntry(AppState& app_state, dsa::Tree* scene_tree, dsa::PtrTreeNode& active_scene, dsa::Queue<global::TableLine>& playback_queue, PlayerSave& player_save, char* name_buffer, size_t name_buffer_size);
+static void handleInGameOverlay(AppState& app_state, bool& show_quit_confirm, bool& has_save, PlayerSave& player_save, std::vector<PlayerSave>& saves, InGameMenuAction ig_action);
+static void handleGameLoop(AppState& app_state, dsa::PtrTreeNode& active_scene, dsa::Queue<global::TableLine>& playback_queue, PlayerSave& player_save, bool& show_quit_confirm, bool& has_save, std::vector<PlayerSave>& saves, dsa::Stack<std::string>& history_stack, bool& show_history);
+static void handleLoadMenu(AppState& app_state, dsa::Tree* scene_tree, dsa::PtrTreeNode& active_scene, dsa::Queue<global::TableLine>& playback_queue, PlayerSave& player_save, std::vector<PlayerSave>& saves, bool& has_save, bool from_in_game);
+static void handleCredits(AppState& app_state);
+
+// Rebuilds playback_queue as a fresh copy of the node's dialogue queue.
+// Call this on every scene entry before any dequeuing.
+static void rebuildPlaybackQueue(dsa::PtrTreeNode node, dsa::Queue<global::TableLine>& playback_queue)
+{
+    playback_queue = node->getDialogueQueue();
+}
 
 // Takes root scene of the story tree.
-// Owns the window lifetime. Returns the final PlayerSave
-// TODO: also takes savefile as parameter and returns multiple playersave
-// at the moment, the program is flawed since it can only save ONE player data at its runtime
-// also may be worth refactoring the code so it's a biit easier on the eyes. just look at the nested brackets!
-PlayerSave renderVisualNovel(Scene* rootScene)
+// Owns the window lifetime. Returns the final PlayerSave vector
+std::vector<PlayerSave> renderVisualNovel(dsa::Tree* scene_tree, std::vector<PlayerSave> player_save)
 {
-    // initializating....
-    InitWindow(1280, 720, "Dost thou know?");
-    SetTargetFPS(60);
-
-    SetExitKey(KEY_NULL); // disable ESC closing the window, we handle quit ourselves
+    InitWindow(1280, 720, "Tyson House");
+    SetTargetFPS(120);
+    SetExitKey(KEY_NULL);
 
     rlImGuiSetup(true);
     InitAudioDevice();
 
     Music music = LoadMusicStream("assets/music.mp3");
-    PlayMusicStream(music);    
+    PlayMusicStream(music);
     LoadBackground("assets/img/test_bg_img.png");
 
-    // states checked during runtime
-    AppState   appState         = AppState::MAIN_MENU;
-    Scene*     activeScene      = nullptr;
-    PlayerSave playerSave       = {};
-    bool       hasSave          = 0; // to be implemented
-    bool       showQuitConfirm  = false;
+    AppState                      app_state             = AppState::MAIN_MENU;
+    dsa::PtrTreeNode              active_scene          = nullptr;
+    dsa::Queue<global::TableLine> playback_queue        = {};
+    PlayerSave                    player_save_current   = {};
+    bool                          has_save              = !player_save.empty();
+    bool                          show_quit_confirm     = false;
+    dsa::Stack<std::string>       history_stack         = {};
+    bool                          show_history          = false;
 
-    static char nameBuffer[64] = {};
+    static bool load_menu_from_in_game = false;
+
+    static char name_buffer[30] = {};
 
     while (!WindowShouldClose())
     {
         UpdateMusicStream(music);
-
-        const int W = GetScreenWidth();
-        const int H = GetScreenHeight();
 
         if (IsKeyPressed(KEY_F11))
             ToggleBorderlessWindowed();
 
         BeginDrawing();
         ClearBackground(BLACK);
-        DrawBackground(W, H);
+        DrawBackground(GetScreenWidth(), GetScreenHeight());
         rlImGuiBegin();
 
-
-        switch (appState)
+        switch (app_state)
         {
-                case AppState::MAIN_MENU:
-                {
-                        showQuitConfirm = false;
+            case AppState::MAIN_MENU:
+                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
+                    handleMainMenu(app_state, show_quit_confirm, name_buffer, has_save, load_menu_from_in_game);
+                    break;
 
-                        MainMenuAction menuAction = DrawMainMenu(W, H, hasSave);
+            case AppState::NAME_ENTRY:
+                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
+                    handleNameEntry(app_state, scene_tree, active_scene,
+                                    playback_queue, player_save_current,
+                                    name_buffer, sizeof(name_buffer));
+                    break;
 
-                        if (menuAction == MainMenuAction::NEW_GAME)
-                        {
-                                nameBuffer[0] = '\0';
-                                appState = AppState::NAME_ENTRY;
-                        }
-                        else if (menuAction == MainMenuAction::LOAD_GAME) // make a dummy data of this, for testing
-                        {
-                                // to be implemented
-                        }
-                        else if (menuAction == MainMenuAction::QUIT)
-                                goto done;
-                        break;
-                }
+            case AppState::GAME_LOOP:
+                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
+                    handleGameLoop(app_state, active_scene, playback_queue,
+                                player_save_current, show_quit_confirm,
+                                has_save, player_save, history_stack, show_history);
+                    break;
+            
+            case AppState::LOAD_MENU:
+                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
+                    handleLoadMenu(app_state, scene_tree, active_scene,
+                                playback_queue, player_save_current,
+                                player_save, has_save, false);
+                    break;
 
-                case AppState::NAME_ENTRY:
-                {
-                        NameEntryAction nameAction = DrawNameEntry(W, H, nameBuffer, sizeof(nameBuffer));
+            case AppState::CREDITS:
+                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
+                    handleCredits(app_state);
+                    break;
 
-                        if (nameAction == NameEntryAction::CONFIRM)
-                        {
-                                playerSave.player_name = nameBuffer;
-                                activeScene            = rootScene;
-                                playerSave.id_scene    = activeScene ? activeScene->id_scene : "";
+            case AppState::EXIT:
+                goto done;
 
-                                if (activeScene && !activeScene->background_image.empty())
-                                LoadBackground(activeScene->background_image);
-
-                                currentLine = 0;
-                                appState    = AppState::GAME_LOOP;
-                        }
-                        break;
-                }
-
-                case AppState::GAME_LOOP:
-                {
-                        if (activeScene)
-                        {
-                                int  choiceIndex = -1;
-                                const bool showChoices = IsLastLine(activeScene, currentLine) && SceneHasChoices(activeScene);
-                                bool advance = DrawDialogueBox(activeScene, W, H, &choiceIndex, showChoices);
-
-                                if (IsKeyPressed(KEY_SPACE) && !(IsLastLine(activeScene, currentLine) && SceneHasChoices(activeScene)))
-                                advance = true;
-
-                                if (advance)
-                                {
-                                if (choiceIndex >= 0)
-                                {
-                                        Scene* next = activeScene->choices[choiceIndex].next_scene;
-
-                                        if (next == nullptr) // if leaf of tree, proceeds to credit
-                                                appState = AppState::CREDITS;
-                                        else
-                                        {
-                                        activeScene         = next;
-                                        playerSave.id_scene = activeScene->id_scene;
-                                        currentLine         = 0;
-
-                                        if (!activeScene->background_image.empty())
-                                                LoadBackground(activeScene->background_image);
-                                        }
-                                }
-                                else
-                                {
-                                        // Advance dialogue line; move to credits if the scene is exhausted
-                                        currentLine++;
-
-                                        if (currentLine >= (int)activeScene->line_scene.size())
-                                        {
-                                        currentLine = 0;
-
-                                        if (activeScene->choices.empty())
-                                                appState = AppState::CREDITS;
-                                        }
-                                }
-                                }
-
-                                // In-game overlay menu (hidden while quit confirm is open)
-                                if (!showQuitConfirm)
-                                {
-                                InGameMenuAction igAction = DrawInGameMenu(W, hasSave);
-
-                                if (igAction == InGameMenuAction::SAVE)
-                                {
-                                        // to be implemented
-                                }
-                                else if (igAction == InGameMenuAction::LOAD)
-                                {
-                                        // to be implemented
-                                }
-                                else if (igAction == InGameMenuAction::QUIT)
-                                {
-                                        showQuitConfirm = true;
-                                }
-                                }
-
-                                // Quit confirmation popup
-                                if (showQuitConfirm)
-                                {
-                                QuitConfirmAction qca = DrawQuitConfirm(W, H);
-
-                                if (qca == QuitConfirmAction::CONFIRM)
-                                {
-                                        showQuitConfirm = false;
-                                        currentLine     = 0;
-                                        appState        = AppState::MAIN_MENU;
-                                }
-                                else if (qca == QuitConfirmAction::CANCEL)
-                                {
-                                        showQuitConfirm = false;
-                                }
-                                }
-                        }
-                        break;
-                }
-
-                case AppState::CREDITS:
-                {
-                        // this shit loads every frame and im too conked out to fix it
-                        // if (appState == AppState::CREDITS)
-                        //         LoadBackground("assets/img/test_credit.png");
-                        if (DrawCredits(W, H))
-                        {
-                                currentLine = 0;
-                                appState    = AppState::MAIN_MENU;
-                        }
-                        break;
-                }
-                default: break;
+            default: break;
         }
 
         rlImGuiEnd();
@@ -216,42 +128,299 @@ PlayerSave renderVisualNovel(Scene* rootScene)
 
     UnloadMusicStream(music);
     CloseAudioDevice();
-
-    if (currentBg.id != 0) UnloadTexture(currentBg);
+    if (current_bg.id != 0) UnloadTexture(current_bg);
     rlImGuiShutdown();
     CloseWindow();
 
-    return playerSave;
+    return player_save;
 }
 
+static void handleMainMenu(AppState& app_state, bool& show_quit_confirm,
+                           char* name_buffer, bool has_save, bool& load_menu_from_in_game)
+{
+    show_quit_confirm = false;
+
+    const int w = GetScreenWidth();
+    const int h = GetScreenHeight();
+    
+    MainMenuAction menu_action = DrawMainMenu(w, h, has_save);
+
+    if (menu_action == MainMenuAction::NEW_GAME)
+    {
+        name_buffer[0] = '\0';
+        app_state = AppState::NAME_ENTRY;
+    }
+    else if (menu_action == MainMenuAction::LOAD_GAME)
+    {
+        load_menu_from_in_game = false;
+        app_state = AppState::LOAD_MENU;
+    }
+    else if (menu_action == MainMenuAction::QUIT)
+    {
+        app_state = AppState::EXIT;
+    }
+}
+
+static void handleNameEntry(AppState& app_state, dsa::Tree* scene_tree,
+                            dsa::PtrTreeNode& active_scene,
+                            dsa::Queue<global::TableLine>& playback_queue,
+                            PlayerSave& player_save,
+                            char* name_buffer, size_t name_buffer_size)
+{
+    const int w = GetScreenWidth();
+    const int h = GetScreenHeight();
+    NameEntryAction name_action = DrawNameEntry(w, h, name_buffer, name_buffer_size);
+
+    if (name_action != NameEntryAction::CONFIRM)
+        return;
+
+    player_save.player_name = name_buffer;
+    active_scene            = scene_tree->getTreeNode();
+    player_save.id_scene    = active_scene ? active_scene->getSceneID() : "";
+
+    if (active_scene && !active_scene->getImageFilePath().empty())
+        LoadBackground(active_scene->getImageFilePath());
+
+    if (active_scene)
+        rebuildPlaybackQueue(active_scene, playback_queue);
+
+    app_state = AppState::GAME_LOOP;
+}
+
+static void advanceScene(dsa::PtrTreeNode& active_scene,
+                         dsa::Queue<global::TableLine>& playback_queue,
+                         PlayerSave& player_save,
+                         AppState& app_state, int choice_index)
+{
+    if (choice_index >= 0)
+    {
+        std::vector<dsa::Choice> choices = active_scene->getChoiceVector();
+        dsa::PtrTreeNode next = choices[choice_index].nextScenePtr;
+
+        if (next == nullptr)
+        {
+            app_state = AppState::CREDITS;
+            return;
+        }
+
+        active_scene         = next;
+        player_save.id_scene = active_scene->getSceneID();
+
+        if (!active_scene->getImageFilePath().empty())
+            LoadBackground(active_scene->getImageFilePath());
+
+        rebuildPlaybackQueue(active_scene, playback_queue);
+        return;
+    }
+
+    playback_queue.dequeue();
+
+    if (playback_queue.isEmpty())
+    {
+        if (active_scene->getChoiceVector().empty())
+            app_state = AppState::CREDITS;
+    }
+}
+
+static void handleInGameOverlay(AppState& app_state, bool& show_quit_confirm,
+                                bool& has_save, PlayerSave& player_save,
+                                std::vector<PlayerSave>& saves,
+                                InGameMenuAction ig_action)
+{
+        if (ig_action == InGameMenuAction::SAVE)
+        {
+                bool found = false;
+                for (auto& s : saves)
+                {
+                        if (s.player_name == player_save.player_name)
+                        {
+                                s     = player_save;
+                                found = true;
+                                break;
+                        }
+                }
+                if (!found)
+                        saves.push_back(player_save);
+
+                has_save = true;
+        }
+        else if (ig_action == InGameMenuAction::LOAD)
+                app_state = AppState::LOAD_MENU;
+        else if (ig_action == InGameMenuAction::QUIT)
+                show_quit_confirm = true;
+
+        if (!show_quit_confirm)
+                return;
+
+        const int w = GetScreenWidth();
+        const int h = GetScreenHeight();
+        QuitConfirmAction qca = Display::DrawQuitConfirm(w, h);
+
+        if (qca == QuitConfirmAction::CONFIRM)
+        {
+                show_quit_confirm = false;
+                app_state         = AppState::MAIN_MENU;
+        }
+        else if (qca == QuitConfirmAction::CANCEL)
+        {
+                show_quit_confirm = false;
+        }
+}
+
+static dsa::PtrTreeNode findSceneById(dsa::PtrTreeNode root, const std::string& id);
+static bool isQueueOnLastLine(const dsa::Queue<global::TableLine>& playback_queue);
+static bool sceneHasChoices(dsa::PtrTreeNode scene);
+
+static void handleGameLoop(AppState& app_state, dsa::PtrTreeNode& active_scene,
+                           dsa::Queue<global::TableLine>& playback_queue,
+                           PlayerSave& player_save, bool& show_quit_confirm,
+                           bool& has_save, std::vector<PlayerSave>& saves,
+                           dsa::Stack<std::string>& history_stack, bool& show_history)
+{
+        if (!active_scene)
+                return;
+
+        const int w = GetScreenWidth();
+        const int h = GetScreenHeight();
+
+        if (show_history)
+        {
+                HistoryMenuAction ha = Display::DrawHistoryMenu(w, h, history_stack);
+                if (ha == HistoryMenuAction::BACK)
+                        show_history = false;
+                return;
+        }
+
+        int        choice_index = -1;
+        const bool show_choices = isQueueOnLastLine(playback_queue)
+                               && sceneHasChoices(active_scene);
+
+        const std::string        line_text = playback_queue.peek().bodyText;
+        const std::vector<dsa::Choice> choices   = active_scene->getChoiceVector();
+
+        bool advance = DrawDialogueBox(line_text, choices, w, h, &choice_index, show_choices);
+
+        const bool space_advanceable = IsKeyPressed(KEY_SPACE)
+                                && !(isQueueOnLastLine(playback_queue)
+                                     && sceneHasChoices(active_scene));
+        if (space_advanceable)
+                advance = true;
+
+        if (advance)
+        {
+                history_stack.push(line_text);
+                advanceScene(active_scene, playback_queue, player_save, app_state, choice_index);
+        }
+
+        InGameMenuAction ig_action = InGameMenuAction::NONE;
+        if (!show_quit_confirm)
+                ig_action = Display::DrawInGameMenu(w, has_save);
+
+        if (ig_action == InGameMenuAction::HISTORY)
+                show_history = true;
+
+        handleInGameOverlay(app_state, show_quit_confirm, has_save, player_save, saves, ig_action);
+}
+
+static void handleLoadMenu(AppState& app_state, dsa::Tree* scene_tree,
+                           dsa::PtrTreeNode& active_scene,
+                           dsa::Queue<global::TableLine>& playback_queue,
+                           PlayerSave& player_save,
+                           std::vector<PlayerSave>& saves, bool& has_save,
+                           bool from_in_game)
+{
+    const int w = GetScreenWidth();
+    const int h = GetScreenHeight();
+
+    int  selected_index   = -1;
+    bool delete_requested = false;
+
+    LoadMenuAction result = Display::DrawLoadMenu(w, h, saves,
+                                                  &selected_index,
+                                                  &delete_requested);
+
+    if (delete_requested && selected_index >= 0
+        && selected_index < (int)saves.size())
+    {
+        saves.erase(saves.begin() + selected_index);
+        has_save = !saves.empty();
+        
+        return;
+    }
+
+    if (result == LoadMenuAction::LOAD
+        && selected_index >= 0
+        && selected_index < (int)saves.size())
+    {
+        player_save = saves[selected_index];
+
+        dsa::PtrTreeNode found = findSceneById(scene_tree->getTreeNode(), player_save.id_scene);
+        if (found)
+        {
+            active_scene = found;
+
+            if (!active_scene->getImageFilePath().empty())
+                LoadBackground(active_scene->getImageFilePath());
+        }
+        else
+        {
+            active_scene         = scene_tree->getTreeNode();
+            player_save.id_scene = active_scene ? active_scene->getSceneID() : "";
+        }
+
+        rebuildPlaybackQueue(active_scene, playback_queue);
+        app_state = AppState::GAME_LOOP;
+        return;
+    }
+
+    if (result == LoadMenuAction::BACK)
+    {
+        app_state = from_in_game ? AppState::GAME_LOOP : AppState::MAIN_MENU;
+    }
+}
+
+static void handleCredits(AppState& app_state)
+{
+    const int w = GetScreenWidth();
+    const int h = GetScreenHeight();
+
+    if (DrawCredits(w, h))
+    {
+        app_state = AppState::MAIN_MENU;
+    }
+}
 
 // Recursively search the scene tree for a id_scene that matches id.
 // Returns nullptr if not found.
-static Scene* FindSceneById(Scene* root, const std::string& id)
+static dsa::PtrTreeNode findSceneById(dsa::PtrTreeNode root, const std::string& id)
 {
     if (!root) return nullptr;
-    if (root->id_scene == id) return root;
+    if (root->getSceneID() == id) return root;
 
-    for (auto& choice : root->choices)
+    for (const auto& choice : root->getChoiceVector())
     {
-        Scene* found = FindSceneById(choice.next_scene, id);
+        dsa::PtrTreeNode found = findSceneById(choice.nextScenePtr, id);
         if (found) return found;
     }
     return nullptr;
 }
 
-// checks if the current line is the last line
+// checks if the playback queue is on its last remaining line
 // used by dialogue display
-bool IsLastLine(const Scene* scene, int currentLine) 
-{ 
-        return currentLine >= (int)scene->line_scene.size() - 1; 
+static bool isQueueOnLastLine(const dsa::Queue<global::TableLine>& playback_queue)
+{
+    // peek the front, if after a hypothetical dequeue the queue would be empty,
+    // this is the last line. We detect this by checking isEmpty() won't hold now
+    // but would after one dequeue: i.e. there is exactly one element.
+    // Since Queue has no size(), we use a copy to check.
+    dsa::Queue<global::TableLine> probe = playback_queue;
+    probe.dequeue();
+    return probe.isEmpty();
 }
 
 // self explanatory name, i think
-bool SceneHasChoices(const Scene* scene)
-{ 
-        return !scene->choices.empty(); 
-}
+static bool sceneHasChoices(dsa::PtrTreeNode scene)
+{ return !scene->getChoiceVector().empty(); }
 
 
 } // namespace Renderer
