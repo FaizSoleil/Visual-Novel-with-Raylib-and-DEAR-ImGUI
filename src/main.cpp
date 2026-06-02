@@ -7,7 +7,7 @@
 #include "../include/Gameloop.hpp"
 
 int main() {
-std::vector<Gameloop::PlayerSave> save_file;
+std::vector<global::PlayerSave> save_file;
 
         // --- Scenes ---
         dsa::TreeNode theWings;
