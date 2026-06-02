@@ -20,6 +20,8 @@ namespace dsa
         void pop();
         Data peek() const;
         void print() const;
+        Stack(const Stack<Data>& other);
+        Stack<Data>& operator=(const Stack<Data>& other);
     };
 
     class StackException : public std::runtime_error {
