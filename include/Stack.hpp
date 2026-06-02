@@ -21,7 +21,7 @@ namespace dsa
         Data peek() const;
         void print() const;
         Stack(const Stack& other); //copy constructor         
-        Stack& operator=(const Stack&)//copy assignment operator
+        Stack& operator=(const Stack&);//copy assignment operator
     };
 
     class StackException : public std::runtime_error {
