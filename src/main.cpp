@@ -93,6 +93,56 @@ static int passed = 0, failed = 0;
     } while (false)
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Queue tests
+// ─────────────────────────────────────────────────────────────────────────────
+void testQueue() {
+    std::cout << "\n=== Queue tests ===\n";
+
+    dsa::Queue<int> q;
+    CHECK("isEmpty() on new queue",       q.isEmpty());
+    CHECK_THROW("peek() empty throws",    q.peek());
+    CHECK_THROW("dequeue() empty throws", q.dequeue());
+
+    q.enqueue(10);
+    q.enqueue(20);
+    q.enqueue(30);
+    CHECK("isEmpty() after enqueue",      !q.isEmpty());
+    CHECK("peek() returns front",         q.peek() == 10);
+
+    q.dequeue();
+    CHECK("dequeue() removes front",      q.peek() == 20);
+
+    q.dequeue();
+    q.dequeue();
+    CHECK("isEmpty() after all dequeued", q.isEmpty());
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Stack tests
+// ─────────────────────────────────────────────────────────────────────────────
+void testStack() {
+    std::cout << "\n=== Stack tests ===\n";
+
+    dsa::Stack<int> s;
+    CHECK("isEmpty() on new stack",       s.isEmpty());
+    CHECK_THROW("peek() empty throws",    s.peek());
+    CHECK_THROW("pop() empty throws",     s.pop());
+
+    s.push(1);
+    s.push(2);
+    s.push(3);
+    CHECK("isEmpty() after push",         !s.isEmpty());
+    CHECK("peek() returns top (LIFO)",    s.peek() == 3);
+
+    s.pop();
+    CHECK("pop() removes top",            s.peek() == 2);
+
+    s.pop();
+    s.pop();
+    CHECK("isEmpty() after all popped",   s.isEmpty());
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // TreeNode tests
 // ─────────────────────────────────────────────────────────────────────────────
 void testTreeNode() {
@@ -217,56 +267,6 @@ void testTree() {
     // destructVectorHelper — vec is a separate allocation from Tree's internal copy
     dsa::Tree::destructVectorHelper(vec);
     CHECK("destructVectorHelper() runs without crash", true);
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Queue tests
-// ─────────────────────────────────────────────────────────────────────────────
-void testQueue() {
-    std::cout << "\n=== Queue tests ===\n";
-
-    dsa::Queue<int> q;
-    CHECK("isEmpty() on new queue",       q.isEmpty());
-    CHECK_THROW("peek() empty throws",    q.peek());
-    CHECK_THROW("dequeue() empty throws", q.dequeue());
-
-    q.enqueue(10);
-    q.enqueue(20);
-    q.enqueue(30);
-    CHECK("isEmpty() after enqueue",      !q.isEmpty());
-    CHECK("peek() returns front",         q.peek() == 10);
-
-    q.dequeue();
-    CHECK("dequeue() removes front",      q.peek() == 20);
-
-    q.dequeue();
-    q.dequeue();
-    CHECK("isEmpty() after all dequeued", q.isEmpty());
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Stack tests
-// ─────────────────────────────────────────────────────────────────────────────
-void testStack() {
-    std::cout << "\n=== Stack tests ===\n";
-
-    dsa::Stack<int> s;
-    CHECK("isEmpty() on new stack",       s.isEmpty());
-    CHECK_THROW("peek() empty throws",    s.peek());
-    CHECK_THROW("pop() empty throws",     s.pop());
-
-    s.push(1);
-    s.push(2);
-    s.push(3);
-    CHECK("isEmpty() after push",         !s.isEmpty());
-    CHECK("peek() returns top (LIFO)",    s.peek() == 3);
-
-    s.pop();
-    CHECK("pop() removes top",            s.peek() == 2);
-
-    s.pop();
-    s.pop();
-    CHECK("isEmpty() after all popped",   s.isEmpty());
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
