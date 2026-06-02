@@ -1,94 +1,43 @@
-# "Into the Depths of T-House", a Thrilling Adventure Visual Novel
+# Visual Novel: Into the Depths of T-House
 
-**Working title, subject to change**
+## Tech Stack
 
-## For contributors:
-Direkomendasikan menggunakan Git Message Convention ketika melakukan commit.
-
-### Types
-- Changes relevant to the API or UI:
-    - `feat` Commits that add, adjust or remove a feature to/of/from the API or UI
-    - `fix` Commits that fix an API or UI bug of a preceded `feat` commit
-- `refactor` Commits that rewrite or restructure code without altering API or UI behavior
-    - `perf` Commits are special type of `refactor` commits that specifically improve performance
-- `style` Commits that address code style (e.g., white-space, formatting, missing semi-colons) and do not affect application behavior
-- `test` Commits that add missing tests or correct existing ones
-- `docs` Commits that exclusively affect documentation
-- `build` Commits that affect build-related components such as build tools, dependencies, project version, ...
-- `ops` Commits that affect operational aspects like infrastructure (IaC), deployment scripts, CI/CD pipelines, backups, monitoring, or recovery procedures, ...
-- `chore` Commits that represent tasks like initial commit, modifying `.gitignore`, ...
-
-Full Cheat Sheet: https://gist.github.com/qoomon/5dfcdf8eec66a051ecd85625518cfd13
-
-## How to Run?
-
-*rencananya, nanti end-user hanya perlu run .exe, gausah ngebuild sendiri. ini cuman untuk sekarang.*
-
-### Pre-requisites
-
-make sure cmake 3.16 (at least, above works just fine) and mingw is installed
-
-check if it's installed:
+Bahasa
 ```
-cmake --version
-g++ --version
+- C++
 ```
 
-### Installing Pre-requisites
-
-#### for Windows
-
-https://github.com/niXman/mingw-builds-binaries/releases
-https://cmake.org/download/ 
-
-
-#### for Linux or MacOS
-
+Library
 ```
-# Debian/Ubuntu
-sudo apt install cmake g++ make
-
-# macOS
-brew install cmake
+- Raylib     (memuat window, gambar, musik, deteksi input keyboard)
+- Dear ImGUI (memuat tombol, textbox, panel, pop up)
+- rlImGui    (menghububgkan raylib dan ImGui)
+- SQLite3    (database)
 ```
 
-### Building and Running
+## Implementasi
 
-#### for Windows
-
-Building
+Struktur Data
 ```
-cmake -B build -G "MinGW Makefiles"
-cmake --build build
-```
-
-Running
-```
-./build/visual_novel.exe
+- Tree               (menyimpan node = scenes)
+- Queue              (menyimpan node = dialog, next dialog)
+- Stack              (menyimpan history dialog)
+- Doubly Linked List (struktur queue dan stack)
 ```
 
-#### for Linux or macOS
-Building
+Sistem Database
 ```
-mkdir build && cd build
-cmake
-make
+- SQLite3 (database)
 ```
 
-Running
-```
-./build/visual_novel
-```
+## Tim: SFINAE, RAII 
 
----
-
-# Garis Besar Rancangan Proyek
-
-## SFINAE, RAII 
 Anggota Tim:
+```
 - Muhammad Athar Alfarisi - 140810250005
 - Muhammad Faiz Hariy Nugroho - 140810250029
 - Khaled Meshaal Ahmadinejad Mujaddid Thariq Mardova Fadhilah - 140810250056
+```
 
 ## Latar Belakang
 
@@ -115,24 +64,3 @@ Struktur data dan implementasi dalam program ini adalah:
 - Queue, untuk menyimpan urutan line dari setiap scene. Untuk setiap node, akan ada queue yang digunakan untuk menampilkan line dengan urutan yang benar.
 - Stack, untuk menyimpan data pemain pada tiap awal node/ scene. Datum akan di push ke stack agar player bisa backtrack jika diinginkan.
 
-Game akan di render dengan menggunakan RayLib (mungkin, belum pasti).
-
-#### Database Design
-
-![Entity Relationship Diagram](docs/database_design//erd.png)
-![Table](docs/database_design//tables.png)
-
-## Rancangan Antarmuka
-
-![main menu](docs/interface_design/main_menu.png)
-![load](docs/interface_design//load_menu.png)
-![gameplay](docs/interface_design/gameplay.png)
-
-Rancangan antarmuka interaktif dapat dilihat [disini](https://canva.link/h2myizki5b37h4b).
-
-## Rancangan Pengerjaan Proyek
-
-Pembagian tugas:
-- Database-related works (faiz)
-- Implementasi struktur data (athar)
-- Implementasi raylib (mardova)
