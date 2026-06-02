@@ -29,6 +29,15 @@ namespace global {
         idNextScene, 
         body_text;
     };
+
+    struct TablePlayerSave
+    {
+        std::string id,
+        player_name,
+        id_scene;
+    };
+
+    using PlayerSave = TablePlayerSave;
 }
 
 namespace dsa{
