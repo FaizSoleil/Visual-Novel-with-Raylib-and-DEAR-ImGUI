@@ -6,13 +6,7 @@
 
 namespace Gameloop {
 
-struct PlayerSave
-{
-    std::string player_name;
-    std::string id_scene;        
-};
-
-std::vector<PlayerSave> renderVisualNovel(dsa::Tree* scene_tree, std::vector<PlayerSave> player_save);
+std::vector<global::PlayerSave> renderVisualNovel(dsa::Tree* scene_tree, std::vector<global::PlayerSave> player_save);
 
 }
 
