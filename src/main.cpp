@@ -12,13 +12,14 @@ int main() {
         database::createTable_VN("assets/databases/visual_novel_DB.db");
         database::insertData_VN("assets/databases/visual_novel_DB.db");
         
-        
+        // pull from db
         std::vector<global::PlayerSave> save_file = database::getPlayerSave("assets/databases/visual_novel_DB.db");
-
         std::vector<dsa::PtrTreeNode> lookup_table = dsa::Tree::constructVectorHelper();
 
         dsa::Tree scene_tree(lookup_table);
         save_file = Gameloop::renderVisualNovel(&scene_tree, save_file);
+
+        database::savePlayerData("assets/databases/visual_novel_DB.db", save_file);
 
         return 0;
 }

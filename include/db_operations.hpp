@@ -20,6 +20,7 @@ namespace database {
 
     int insertData_VN(const char* directory);
     int createTable_VN(const char* directory);
+    int savePlayerData(const char* dir, const std::vector<TablePlayerSave>& saves);
 }
 
 #endif

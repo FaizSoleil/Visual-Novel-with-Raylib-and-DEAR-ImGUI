@@ -14,6 +14,8 @@ using global::TablePlayerSave;
 
 namespace database {
 
+static int openDatabase(const char* directory, sqlite3** DB);
+static int insertData(const char* directory, std::string table, std::string values);
 static std::vector<std::vector<std::string>> db_select(const char* directory, std::string table, std::string columns, std::string where_clause = "");
 
 std::vector<TableScene> getScenes(const char* dir, std::string where) 
@@ -54,8 +56,42 @@ std::vector<TablePlayerSave> getPlayerSave(const char* dir, std::string where)
     return out;
 }
 
+int savePlayerData(const char* dir, const std::vector<TablePlayerSave>& saves)
+{
+    sqlite3* DB;
+    sqlite3_stmt* stmt = nullptr;
 
-static int openDatabase(const char* directory, sqlite3** DB);
+    if (openDatabase(dir, &DB) != SQLITE_OK)
+        return -1;
+
+    std::string query = "INSERT OR REPLACE INTO PlayerSave (id_save, name, id_scene) VALUES (?, ?, ?);";
+
+    for (const auto& save : saves)
+    {
+        if (sqlite3_prepare_v2(DB, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
+        {
+            std::cerr << "Error prepare savePlayerData: " << sqlite3_errmsg(DB) << "\n";
+            sqlite3_close(DB);
+            return -1;
+        }
+
+        sqlite3_bind_text(stmt, 1, save.id.c_str(),           -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(stmt, 2, save.player_name.c_str(),  -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(stmt, 3, save.id_scene.c_str(),     -1, SQLITE_TRANSIENT);
+
+        int status = sqlite3_step(stmt);
+        if (status != SQLITE_DONE)
+            std::cerr << "Error insert savePlayerData: " << sqlite3_errmsg(DB) << "\n";
+
+        sqlite3_finalize(stmt);
+        stmt = nullptr;
+    }
+
+    sqlite3_close(DB);
+    return 0;
+}
+
+
 // Return amount of rows in a table. where_clause parameter can be left empty to select all rows. 
 // where_clause should follow SQL format eg. SELECT * FROM table WHERE [[id < 3]] <-- this is where_clause
 int db_count(const char* directory, std::string table, std::string where_clause /* = "" */)
