@@ -46,7 +46,7 @@ static void rebuildPlaybackQueue(dsa::PtrTreeNode node, dsa::Queue<global::Table
 std::vector<PlayerSave> renderVisualNovel(dsa::Tree* scene_tree, std::vector<PlayerSave> player_save)
 {
     InitWindow(1280, 720, "Tyson House");
-    SetTargetFPS(60);
+    SetTargetFPS(120);
     SetExitKey(KEY_NULL);
 
     rlImGuiSetup(true);
@@ -82,30 +82,35 @@ std::vector<PlayerSave> renderVisualNovel(dsa::Tree* scene_tree, std::vector<Pla
         switch (app_state)
         {
             case AppState::MAIN_MENU:
-                handleMainMenu(app_state, show_quit_confirm, name_buffer, has_save, load_menu_from_in_game);
-                break;
+                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
+                    handleMainMenu(app_state, show_quit_confirm, name_buffer, has_save, load_menu_from_in_game);
+                    break;
 
             case AppState::NAME_ENTRY:
-                handleNameEntry(app_state, scene_tree, active_scene,
-                                playback_queue, player_save_current,
-                                name_buffer, sizeof(name_buffer));
-                break;
+                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
+                    handleNameEntry(app_state, scene_tree, active_scene,
+                                    playback_queue, player_save_current,
+                                    name_buffer, sizeof(name_buffer));
+                    break;
 
             case AppState::GAME_LOOP:
-                handleGameLoop(app_state, active_scene, playback_queue,
-                               player_save_current, show_quit_confirm,
-                               has_save, player_save);
-                break;
+                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
+                    handleGameLoop(app_state, active_scene, playback_queue,
+                                player_save_current, show_quit_confirm,
+                                has_save, player_save);
+                    break;
             
             case AppState::LOAD_MENU:
-                handleLoadMenu(app_state, scene_tree, active_scene,
-                               playback_queue, player_save_current,
-                               player_save, has_save, false);
-                break;
+                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
+                    handleLoadMenu(app_state, scene_tree, active_scene,
+                                playback_queue, player_save_current,
+                                player_save, has_save, false);
+                    break;
 
             case AppState::CREDITS:
-                handleCredits(app_state);
-                break;
+                    UpdateMusicStream(music);   // here to guard against audio crackle, just ignore it
+                    handleCredits(app_state);
+                    break;
 
             case AppState::EXIT:
                 goto done;
