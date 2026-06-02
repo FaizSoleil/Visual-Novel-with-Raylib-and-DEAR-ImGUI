@@ -16,7 +16,7 @@ namespace database {
 
 static std::vector<std::vector<std::string>> db_select(const char* directory, std::string table, std::string columns, std::string where_clause = "");
 
-std::vector<TableScene> database::getScenes(const char* dir, std::string where) 
+std::vector<TableScene> getScenes(const char* dir, std::string where) 
 {
     auto rows = db_select(dir, "Scene", "*");
     std::vector<TableScene> out;
