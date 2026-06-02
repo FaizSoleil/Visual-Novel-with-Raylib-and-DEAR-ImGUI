@@ -349,7 +349,7 @@ NameEntryAction DrawNameEntry(int w, int h, char* name_buffer, int buf_size)
 }
 
 LoadMenuAction DrawLoadMenu(int w, int h,
-                            const std::vector<Gameloop::PlayerSave>& saves,
+                            const std::vector<global::PlayerSave>& saves,
                             int* selected_index,
                             bool* delete_requested)
 {

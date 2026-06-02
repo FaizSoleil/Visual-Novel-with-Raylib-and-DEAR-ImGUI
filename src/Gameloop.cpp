@@ -28,10 +28,10 @@ enum class AppState
 };
 
 static void handleMainMenu(AppState& app_state, bool& show_quit_confirm, char* name_buffer, bool has_save, bool& load_menu_from_in_game);
-static void handleNameEntry(AppState& app_state, dsa::Tree* scene_tree, dsa::PtrTreeNode& active_scene, dsa::Queue<global::TableLine>& playback_queue, PlayerSave& player_save, char* name_buffer, size_t name_buffer_size);
-static void handleInGameOverlay(AppState& app_state, bool& show_quit_confirm, bool& has_save, PlayerSave& player_save, std::vector<PlayerSave>& saves, InGameMenuAction ig_action);
-static void handleGameLoop(AppState& app_state, dsa::PtrTreeNode& active_scene, dsa::Queue<global::TableLine>& playback_queue, PlayerSave& player_save, bool& show_quit_confirm, bool& has_save, std::vector<PlayerSave>& saves, dsa::Stack<std::string>& history_stack, bool& show_history);
-static void handleLoadMenu(AppState& app_state, dsa::Tree* scene_tree, dsa::PtrTreeNode& active_scene, dsa::Queue<global::TableLine>& playback_queue, PlayerSave& player_save, std::vector<PlayerSave>& saves, bool& has_save, bool from_in_game);
+static void handleNameEntry(AppState& app_state, dsa::Tree* scene_tree, dsa::PtrTreeNode& active_scene, dsa::Queue<global::TableLine>& playback_queue, global::PlayerSave& player_save, char* name_buffer, size_t name_buffer_size);
+static void handleInGameOverlay(AppState& app_state, bool& show_quit_confirm, bool& has_save, global::PlayerSave& player_save, std::vector<global::PlayerSave>& saves, InGameMenuAction ig_action);
+static void handleGameLoop(AppState& app_state, dsa::PtrTreeNode& active_scene, dsa::Queue<global::TableLine>& playback_queue, global::PlayerSave& player_save, bool& show_quit_confirm, bool& has_save, std::vector<global::PlayerSave>& saves, dsa::Stack<std::string>& history_stack, bool& show_history);
+static void handleLoadMenu(AppState& app_state, dsa::Tree* scene_tree, dsa::PtrTreeNode& active_scene, dsa::Queue<global::TableLine>& playback_queue, global::PlayerSave& player_save, std::vector<global::PlayerSave>& saves, bool& has_save, bool from_in_game);
 static void handleCredits(AppState& app_state);
 
 // Rebuilds playback_queue as a fresh copy of the node's dialogue queue.
@@ -43,7 +43,7 @@ static void rebuildPlaybackQueue(dsa::PtrTreeNode node, dsa::Queue<global::Table
 
 // Takes root scene of the story tree.
 // Owns the window lifetime. Returns the final PlayerSave vector
-std::vector<PlayerSave> renderVisualNovel(dsa::Tree* scene_tree, std::vector<PlayerSave> player_save)
+std::vector<global::PlayerSave> renderVisualNovel(dsa::Tree* scene_tree, std::vector<global::PlayerSave> player_save)
 {
     InitWindow(1280, 720, "Tyson House");
     SetTargetFPS(120);
@@ -59,7 +59,7 @@ std::vector<PlayerSave> renderVisualNovel(dsa::Tree* scene_tree, std::vector<Pla
     AppState                      app_state             = AppState::MAIN_MENU;
     dsa::PtrTreeNode              active_scene          = nullptr;
     dsa::Queue<global::TableLine> playback_queue        = {};
-    PlayerSave                    player_save_current   = {};
+    global::PlayerSave                    player_save_current   = {};
     bool                          has_save              = !player_save.empty();
     bool                          show_quit_confirm     = false;
     dsa::Stack<std::string>       history_stack         = {};
@@ -164,7 +164,7 @@ static void handleMainMenu(AppState& app_state, bool& show_quit_confirm,
 static void handleNameEntry(AppState& app_state, dsa::Tree* scene_tree,
                             dsa::PtrTreeNode& active_scene,
                             dsa::Queue<global::TableLine>& playback_queue,
-                            PlayerSave& player_save,
+                            global::PlayerSave& player_save,
                             char* name_buffer, size_t name_buffer_size)
 {
     const int w = GetScreenWidth();
@@ -189,7 +189,7 @@ static void handleNameEntry(AppState& app_state, dsa::Tree* scene_tree,
 
 static void advanceScene(dsa::PtrTreeNode& active_scene,
                          dsa::Queue<global::TableLine>& playback_queue,
-                         PlayerSave& player_save,
+                         global::PlayerSave& player_save,
                          AppState& app_state, int choice_index)
 {
     if (choice_index >= 0)
@@ -223,8 +223,8 @@ static void advanceScene(dsa::PtrTreeNode& active_scene,
 }
 
 static void handleInGameOverlay(AppState& app_state, bool& show_quit_confirm,
-                                bool& has_save, PlayerSave& player_save,
-                                std::vector<PlayerSave>& saves,
+                                bool& has_save, global::PlayerSave& player_save,
+                                std::vector<global::PlayerSave>& saves,
                                 InGameMenuAction ig_action)
 {
         if (ig_action == InGameMenuAction::SAVE)
@@ -273,8 +273,8 @@ static bool sceneHasChoices(dsa::PtrTreeNode scene);
 
 static void handleGameLoop(AppState& app_state, dsa::PtrTreeNode& active_scene,
                            dsa::Queue<global::TableLine>& playback_queue,
-                           PlayerSave& player_save, bool& show_quit_confirm,
-                           bool& has_save, std::vector<PlayerSave>& saves,
+                           global::PlayerSave& player_save, bool& show_quit_confirm,
+                           bool& has_save, std::vector<global::PlayerSave>& saves,
                            dsa::Stack<std::string>& history_stack, bool& show_history)
 {
         if (!active_scene)
@@ -325,8 +325,8 @@ static void handleGameLoop(AppState& app_state, dsa::PtrTreeNode& active_scene,
 static void handleLoadMenu(AppState& app_state, dsa::Tree* scene_tree,
                            dsa::PtrTreeNode& active_scene,
                            dsa::Queue<global::TableLine>& playback_queue,
-                           PlayerSave& player_save,
-                           std::vector<PlayerSave>& saves, bool& has_save,
+                           global::PlayerSave& player_save,
+                           std::vector<global::PlayerSave>& saves, bool& has_save,
                            bool from_in_game)
 {
     const int w = GetScreenWidth();

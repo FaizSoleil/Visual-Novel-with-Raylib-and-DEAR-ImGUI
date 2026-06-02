@@ -34,7 +34,7 @@ bool DrawDialogueBox(const std::string& line_text,
                      int* choice_index_out, bool show_choices);
 
 LoadMenuAction DrawLoadMenu(int w, int h,
-                            const std::vector<Gameloop::PlayerSave>& saves,
+                            const std::vector<global::PlayerSave>& saves,
                             int* selected_index, bool* delete_requested);
 
 HistoryMenuAction DrawHistoryMenu(int w, int h,

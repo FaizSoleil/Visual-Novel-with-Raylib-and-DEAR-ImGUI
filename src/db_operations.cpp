@@ -2,7 +2,7 @@
 #include "sqlite3.h"
 #include "../include/db_operations.hpp"
 
-static std::vector<std::vector<std::string>> db_select(const char* directory, std::string table, std::string columns, std::string where_clause = "");
+
 
 // get all scenes from database and return it in the form
 // of vector of Scene, which is a struct ver. of database
@@ -10,6 +10,11 @@ static std::vector<std::vector<std::string>> db_select(const char* directory, st
 using global::TableScene;
 using global::TableLine;
 using global::TableChoice;
+using global::TablePlayerSave;
+
+namespace database {
+
+static std::vector<std::vector<std::string>> db_select(const char* directory, std::string table, std::string columns, std::string where_clause = "");
 
 std::vector<TableScene> database::getScenes(const char* dir, std::string where) 
 {
@@ -21,7 +26,7 @@ std::vector<TableScene> database::getScenes(const char* dir, std::string where)
 }
 
 // same thing as getScenes but for Lines
-std::vector<TableLine> database::getLines(const char* dir, std::string where )
+std::vector<TableLine> getLines(const char* dir, std::string where )
 {
     auto rows = db_select(dir, "Line", "*");
     std::vector<TableLine> out;
@@ -31,7 +36,7 @@ std::vector<TableLine> database::getLines(const char* dir, std::string where )
 }
 
 // same thing as getChoice but for Choices
-std::vector<TableChoice> database::getChoices(const char* dir, std::string where)
+std::vector<TableChoice> getChoices(const char* dir, std::string where)
 {
     auto rows = db_select(dir, "Choice", "*");
     std::vector<TableChoice> out;
@@ -40,10 +45,20 @@ std::vector<TableChoice> database::getChoices(const char* dir, std::string where
     return out;
 }
 
+std::vector<TablePlayerSave> getPlayerSave(const char* dir, std::string where)
+{
+    auto rows = db_select(dir, "PlayerSave", "*");
+    std::vector<TablePlayerSave> out;
+    for (auto& r : rows)
+        out.push_back({r[0], r[1], r[2]});
+    return out;
+}
+
+
 static int openDatabase(const char* directory, sqlite3** DB);
 // Return amount of rows in a table. where_clause parameter can be left empty to select all rows. 
 // where_clause should follow SQL format eg. SELECT * FROM table WHERE [[id < 3]] <-- this is where_clause
-int database::db_count(const char* directory, std::string table, std::string where_clause /* = "" */)
+int db_count(const char* directory, std::string table, std::string where_clause /* = "" */)
 {
     sqlite3* DB;
     char* messageError = nullptr;
@@ -306,3 +321,5 @@ static int createTable_VN(const char* directory)
 
     return 0;
 }
+
+} // namespace database
