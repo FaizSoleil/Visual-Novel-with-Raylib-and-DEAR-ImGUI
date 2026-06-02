@@ -122,6 +122,63 @@ namespace dsa
         }
         std::cout << std::endl;
     }
+
+    template <typename Data>
+    Stack<Data>::Stack(const Stack<Data>& other)
+    {
+        first = nullptr;
+        last  = nullptr;
+
+        if (other.isEmpty())
+            return;
+
+        // walk other from top to bottom, collect into a temporary array,
+        // then push in reverse so order is preserved
+        std::vector<Data> temp;
+        PtrDoublyNode<Data> pTraverse = other.first;
+        while (pTraverse != nullptr)
+        {
+            temp.push_back(pTraverse->getValue());
+            pTraverse = pTraverse->getNext();
+        }
+
+        for (int i = (int)temp.size() - 1; i >= 0; i--)
+            push(temp[i]);
+    }
+
+    template <typename Data>
+    Stack<Data>& Stack<Data>::operator=(const Stack<Data>& other)
+    {
+        if (this == &other)
+            return *this;
+
+        // clear existing nodes
+        PtrDoublyNode<Data> pCurrent = first;
+        while (pCurrent != nullptr)
+        {
+            PtrDoublyNode<Data> nextNode = pCurrent->getNext();
+            delete pCurrent;
+            pCurrent = nextNode;
+        }
+        first = nullptr;
+        last  = nullptr;
+
+        if (other.isEmpty())
+            return *this;
+
+        std::vector<Data> temp;
+        PtrDoublyNode<Data> pTraverse = other.first;
+        while (pTraverse != nullptr)
+        {
+            temp.push_back(pTraverse->getValue());
+            pTraverse = pTraverse->getNext();
+        }
+
+        for (int i = (int)temp.size() - 1; i >= 0; i--)
+            push(temp[i]);
+
+        return *this;
+    }
 }
 
 #endif

@@ -56,8 +56,9 @@ target_include_directories(sqlite3 PUBLIC
 )
 
 add_executable(visual_novel # WIN32 # to not have console windows show up when running the .exe, add 'WIN32' next to 'visual_novel'. we still need it for now so it'll stay there 
-    # src/db_operations.cpp
-    src/renderer.cpp
+    src/db_operations.cpp
+    src/Gameloop.cpp
+    src/Display.cpp
     src/main.cpp
     src/TreeNode.cpp
     src/Tree.cpp

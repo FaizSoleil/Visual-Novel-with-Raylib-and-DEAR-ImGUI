@@ -21,6 +21,7 @@ namespace global {
         std::string bodyText;
         int lineOrder;
     };
+    // [0]=id, [1]=idCurrentScene, [2]=idNextScene, [3]=body_text
     struct TableChoice 
     {
         std::string id, 
@@ -28,6 +29,15 @@ namespace global {
         idNextScene, 
         body_text;
     };
+
+    struct TablePlayerSave
+    {
+        std::string id,
+        player_name,
+        id_scene;
+    };
+
+    using PlayerSave = TablePlayerSave;
 }
 
 namespace dsa{
@@ -38,8 +48,9 @@ namespace dsa{
         global::TableChoice choice;
         dsa::TreeNode* nextScenePtr;
         
+        Choice() = default;
         Choice(const global::TableChoice& c)
-        : choice(c), nextScenePtr(nullptr)
+        : choice(c), nextScenePtr(nullptr)  
         {}
     };
 

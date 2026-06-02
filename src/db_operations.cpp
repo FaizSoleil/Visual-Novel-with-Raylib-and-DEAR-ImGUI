@@ -2,7 +2,7 @@
 #include "sqlite3.h"
 #include "../include/db_operations.hpp"
 
-static std::vector<std::vector<std::string>> db_select(const char* directory, std::string table, std::string columns, std::string where_clause = "");
+
 
 // get all scenes from database and return it in the form
 // of vector of Scene, which is a struct ver. of database
@@ -10,8 +10,15 @@ static std::vector<std::vector<std::string>> db_select(const char* directory, st
 using global::TableScene;
 using global::TableLine;
 using global::TableChoice;
+using global::TablePlayerSave;
 
-std::vector<TableScene> database::getScenes(const char* dir, std::string where) 
+namespace database {
+
+static int openDatabase(const char* directory, sqlite3** DB);
+static int insertData(const char* directory, std::string table, std::string values);
+static std::vector<std::vector<std::string>> db_select(const char* directory, std::string table, std::string columns, std::string where_clause = "");
+
+std::vector<TableScene> getScenes(const char* dir, std::string where) 
 {
     auto rows = db_select(dir, "Scene", "*");
     std::vector<TableScene> out;
@@ -21,7 +28,7 @@ std::vector<TableScene> database::getScenes(const char* dir, std::string where)
 }
 
 // same thing as getScenes but for Lines
-std::vector<TableLine> database::getLines(const char* dir, std::string where )
+std::vector<TableLine> getLines(const char* dir, std::string where )
 {
     auto rows = db_select(dir, "Line", "*");
     std::vector<TableLine> out;
@@ -31,7 +38,7 @@ std::vector<TableLine> database::getLines(const char* dir, std::string where )
 }
 
 // same thing as getChoice but for Choices
-std::vector<TableChoice> database::getChoices(const char* dir, std::string where)
+std::vector<TableChoice> getChoices(const char* dir, std::string where)
 {
     auto rows = db_select(dir, "Choice", "*");
     std::vector<TableChoice> out;
@@ -40,10 +47,54 @@ std::vector<TableChoice> database::getChoices(const char* dir, std::string where
     return out;
 }
 
-static int openDatabase(const char* directory, sqlite3** DB);
+std::vector<TablePlayerSave> getPlayerSave(const char* dir, std::string where)
+{
+    auto rows = db_select(dir, "PlayerSave", "*");
+    std::vector<TablePlayerSave> out;
+    for (auto& r : rows)
+        out.push_back({r[0], r[1], r[2]});
+    return out;
+}
+
+int savePlayerData(const char* dir, const std::vector<TablePlayerSave>& saves)
+{
+    sqlite3* DB;
+    sqlite3_stmt* stmt = nullptr;
+
+    if (openDatabase(dir, &DB) != SQLITE_OK)
+        return -1;
+
+    std::string query = "INSERT OR REPLACE INTO PlayerSave (id_save, name, id_scene) VALUES (?, ?, ?);";
+
+    for (const auto& save : saves)
+    {
+        if (sqlite3_prepare_v2(DB, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
+        {
+            std::cerr << "Error prepare savePlayerData: " << sqlite3_errmsg(DB) << "\n";
+            sqlite3_close(DB);
+            return -1;
+        }
+
+        sqlite3_bind_text(stmt, 1, save.id.c_str(),           -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(stmt, 2, save.player_name.c_str(),  -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(stmt, 3, save.id_scene.c_str(),     -1, SQLITE_TRANSIENT);
+
+        int status = sqlite3_step(stmt);
+        if (status != SQLITE_DONE)
+            std::cerr << "Error insert savePlayerData: " << sqlite3_errmsg(DB) << "\n";
+
+        sqlite3_finalize(stmt);
+        stmt = nullptr;
+    }
+
+    sqlite3_close(DB);
+    return 0;
+}
+
+
 // Return amount of rows in a table. where_clause parameter can be left empty to select all rows. 
 // where_clause should follow SQL format eg. SELECT * FROM table WHERE [[id < 3]] <-- this is where_clause
-int database::db_count(const char* directory, std::string table, std::string where_clause /* = "" */)
+int db_count(const char* directory, std::string table, std::string where_clause /* = "" */)
 {
     sqlite3* DB;
     char* messageError = nullptr;
@@ -229,8 +280,10 @@ static int db_truncate(const char* directory, std::string table)
     return 0;
 }
 
+// ------------------- don't mind these --------------------
+
 // used one time to initialize test tables
-static int insertData_VN_test(const char* directory)
+int insertData_VN(const char* directory)
 {
     std::string insert_scene_test, insert_line_test, insert_choice_test;
     
@@ -239,36 +292,223 @@ static int insertData_VN_test(const char* directory)
     db_truncate(directory, "Line");
     db_truncate(directory, "Choice");
 
-    insert_scene_test = "('scn001', 'scene_test_1', '../assets/img/test_1.png'),"
-                        "('scn002', 'scene_test_2', '../assets/img/test_2.png'),"
-                        "('scn003', 'scene_test_3', '../assets/img/test_3.png')";
+// --- SCENE TABLE ---
+std::string insert_scene = 
+                   "('sc000', 'alfax-park', 'assets/img/alfax_park.jpg'),"
+                   "('sc001', 'puri-crossroad', 'assets/img/puri_crossroad.jpg'),"
+                   "('sc002', 'thouse-entrance', 'assets/img/thouse_entrance.jpg'),"
+                   "('sc003', 'puri-cat', 'assets/img/puri_cat.jpg'),"
+                   "('sc004', 'thouse-person-1', 'assets/img/thouse_person_1.jpg'),"
+                   "('sc005', 'thouse-hallway', 'assets/img/thouse_hallway.jpg'),"
+                   "('sc006', 'thouse-empty-room', 'assets/img/thouse_empty_room.jpg'),"
+                   "('sc007', 'thouse-stairway-1', 'assets/img/thouse_stairway_1.jpg'),"
+                   "('sc008', 'puri-cat(1)', 'assets/img/puri_cat.jpg'),"
+                   "('sc009', 'thouse-stairway-2', 'assets/img/thouse_stairway_2.jpg'),"
+                   "('sc010', 'thouse-person-2', 'assets/img/thouse_person_2.jpg'),"
+                   "('sc011', 'thouse-upstairs', 'assets/img/thouse_upstairs.jpg'),"
+                   "('sc012', 'thouse-downstairs-bright', 'assets/img/thouse_downstairs_bright.jpg'),"
+                   "('sc013', 'kontrak-frontyard', 'assets/img/kontrak_frontyard.jpg'),"
+                   "('sc014', 'puri-bright', 'assets/img/puri_bright.jpg'),"
+                   "('sc015', 'agam-table', 'assets/img/agam_table.jpg'),"
+                   "('sc016', 'agam-stair', 'assets/img/agam_stair.jpg'),"
+                   "('sc017', 'kontrak-toilet', 'assets/img/kontrak_toilet.jpg'),"
+                   "('sc018', 'thouse-downstairs-bright(1)', 'assets/img/thouse_downstairs_bright.jpg'),"
+                   "('sc019', 'puri-chicken', 'assets/img/puri_chicken.jpg'),"
+                   "('sc020', 'kontrak-window', 'assets/img/kontrak_window.jpg'),"
+                   "('sc021', 'ppbs-sky', 'assets/img/ppbs_sky.jpg'),"
+                   "('sc022', 'thouse-outtrance', 'assets/img/thouse_outtrance.jpg'),"
+                   "('sc023', 'puri-cat(2)', 'assets/img/puri_cat.jpg'),"
+                   "('sc024', 'puri-cat(3)', 'assets/img/puri_cat.jpg'),"
+                   "('sc025', 'puri-cat(4)', 'assets/img/puri_cat.jpg'),"
+                   "('sc026', 'dark-sky(1)', 'assets/img/dark_sky.jpg')";
 
-    insert_line_test = "('ln001', 'scn001', 1, 'Maman died today. Or maybe it was yesterday.'),"
-                       "('ln002', 'scn001', 2, 'I got a telegram from home: Mother deceased. Funeral tomorrow. Faithfully yours.'),"
-                       "('ln003', 'scn001', 3, 'That doesn''t, mean anything. Maybe it was yesterday.'),"
-                       "('ln004', 'scn002', 1, 'Have you ever seen a stuffed genius?'),"
-                       "('ln005', 'scn002', 2, 'I am happy. At a time like this, even love is pleasant.'),"
-                       "('ln006', 'scn003', 1, 'As GREGOR SAMSA awoke one morning from uneasy dream he found himself transformed in his bed into a gigantic insect.'),"
-                       "('ln007', 'scn003', 2, 'He was lying on his hard, as it were armor-plated, back.')";
-    
-    insert_choice_test = "('chc001', 'scn001', 'scn002', 'The Wings'),"
-                         "('chc002', 'scn001', 'scn003', 'Metamorphosis')";
+// --- LINE TABLE ---
+std::string insert_line = 
+    "('ln001', 'sc000', 1, '3rd of June, 2026.'),"
+    "('ln002', 'sc000', 2, 'The day where I will be judged for my actions, my life given values by its pages.'),"
+    "('ln003', 'sc000', 3, 'But I desired no such thing, why should I?'),"
+    "('ln004', 'sc000', 4, 'And so I pedaled my bike to god knows where (around my neighbourhood).'),"
+    "('ln005', 'sc000', 5, 'And I pedaled and pedaled.'),"
+    "('ln006', 'sc000', 6, 'The hour hand of my wristwatch passed by eight weightlessly, yet I''m miles away from where I''m supposed to be.'),"
+    "('ln007', 'sc001', 1, 'The familiar road twisted and turned familiarly.'),"
+    "('ln008', 'sc001', 2, 'Until I was presented with a sight I couldn''t ignore.'),"
+    "('ln009', 'sc001', 3, 'A white building stood where empty land was. Since when has this been here?'),"
+    "('ln010', 'sc002', 1, '...'),"
+    "('ln011', 'sc002', 2, 'I wasn''t someone that would be so easily pulled in by curiosity.'),"
+    "('ln012', 'sc002', 3, 'So why did I even considered taking a step inside?'),"
+    "('ln013', 'sc002', 4, 'Maybe it was the exhilaration of escaping judgement.'),"
+    "('ln014', 'sc002', 5, '.....'),"
+    "('ln015', 'sc002', 6, 'There were no signs of life, aside from the dozens of shoes sitting on racks.'),"
+    "('ln016', 'sc002', 7, 'As if this building that came out of nowhere was filled with life.'),"
+    "('ln017', 'sc003', 1, '\"''Twas a wise choice,\" meowed a cat.'),"
+    "('ln018', 'sc003', 2, '\"Huh?\"'),"
+    "('ln019', 'sc003', 3, '\"Had thou taken but a step into that accursed abode,'),"
+    "('ln020', 'sc003', 4, '\"thy existence, ''twould be entangled across time.\"'),"
+    "('ln021', 'sc003', 5, 'Putting the absurdity of the situation aside, I asked to the cat, \"What does that even mean?\"'),"
+    "('ln022', 'sc003', 6, '\"Art thou truly that curious?\"'),"
+    "('ln023', 'sc004', 1, '...the door locked itself behind me the moment I entered.'),"
+    "('ln024', 'sc004', 2, 'And it won''t budge...'),"
+    "('ln025', 'sc004', 3, 'Welp, what can I do?'),"
+    "('ln026', 'sc004', 4, 'The hallway was lit brightly, and there''s still no signs of life.'),"
+    "('ln027', 'sc004', 5, 'The narrow room I stood in was way too pristine, not even a hint of lint on the floor.'),"
+    "('ln028', 'sc004', 6, 'If there were no person here, then what of the shoes on the front?'),"
+    "('ln029', 'sc004', 7, 'The two door on my side was locked.'),"
+    "('ln030', 'sc005', 1, 'Two doors and a stair going up.'),"
+    "('ln031', 'sc005', 2, 'One of the door was locked, and there''s no way I could break down a steel door.'),"
+    "('ln032', 'sc005', 3, 'So there were only two choices for me.'),"
+    "('ln033', 'sc006', 1, 'I opened the door to an almost empty room.'),"
+    "('ln034', 'sc006', 2, 'Even more soundless and pristine than the hallway.'),"
+    "('ln035', 'sc006', 3, 'I would have thought I had stepped into nothingness, if not for the few furnitures inside.'),"
+    "('ln036', 'sc006', 4, 'The objects on the coffee table filled me with more questions.'),"
+    "('ln037', 'sc006', 5, 'It was as if this place was trying to seem like it was lived in.'),"
+    "('ln038', 'sc006', 6, 'Attempting to replicate life.'),"
+    "('ln039', 'sc006', 7, 'But all it could is do imitate traces of the living.'),"
+    "('ln040', 'sc006', 8, '\"That''s that then,\" I thought as I turned to leave the room.'),"
+    "('ln041', 'sc007', 1, 'Higher floors are usually more fun anyway, right?'),"
+    "('ln042', 'sc007', 2, 'The staircase was brightly lit as the hallways were.'),"
+    "('ln043', 'sc008', 1, '\"''Twas a wise choice,\" meowed a cat.'),"
+    "('ln044', 'sc008', 2, '\"Huh?\"'),"
+    "('ln045', 'sc008', 3, '\"Had thou taken but a step into that accursed abode,'),"
+    "('ln046', 'sc008', 4, '\"thy existence, ''twould be entangled across time.\"'),"
+    "('ln047', 'sc008', 5, 'Putting the absurdity of the situation aside, I asked the feline, \"What does that even mean?\"'),"
+    "('ln048', 'sc008', 6, '\"''Tis not a difficult thing to understand is it?\" it purred back.'),"
+    "('ln049', 'sc008', 7, '\"Huh?\"'),"
+    "('ln050', 'sc008', 8, 'END'),"
+    "('ln051', 'sc009', 1, '.....'),"
+    "('ln052', 'sc009', 2, '..........'),"
+    "('ln053', 'sc009', 3, '.....................'),"
+    "('ln054', 'sc009', 4, 'How many flights of stairs had I walked past by then?'),"
+    "('ln055', 'sc009', 5, 'I stopped counting after ten. What kind of madman built this place?'),"
+    "('ln056', 'sc009', 6, 'A glance at my wristwatch showed that not even a minute had passed since I walked into the building.'),"
+    "('ln057', 'sc009', 7, 'Maybe I counted wrong?'),"
+    "('ln058', 'sc009', 8, '\"What do I even do here...?\"'),"
+    "('ln059', 'sc010', 1, 'The moment I turned back, that hallway was right below me.'),"
+    "('ln060', 'sc010', 2, 'Are you kidding me?'),"
+    "('ln061', 'sc011', 1, 'And I kept going.'),"
+    "('ln062', 'sc011', 2, 'And I kept going.'),"
+    "('ln063', 'sc011', 3, 'And I kept going.'),"
+    "('ln064', 'sc011', 4, '...'),"
+    "('ln065', 'sc011', 5, 'And I kept going.'),"
+    "('ln066', 'sc011', 6, 'Past the bright white walls that blinds me.'),"
+    "('ln067', 'sc011', 7, 'Past the endless wood railings that prevented me from falling.'),"
+    "('ln068', 'sc011', 8, 'Up the smooth concrete steps.'),"
+    "('ln069', 'sc011', 9, 'And on, and on, and on.'),"
+    "('ln070', 'sc011', 10, 'For what felt like eternity.'),"
+    "('ln071', 'sc012', 1, 'As I was about to get down, I heard a click from the front door.'),"
+    "('ln072', 'sc013', 1, 'What greeted my eyes wasn''t the same strange entrance.'),"
+    "('ln073', 'sc013', 2, 'But my own small frontyard.'),"
+    "('ln074', 'sc013', 3, 'I looked back and saw my home.'),"
+    "('ln075', 'sc013', 4, 'My bike rested where it was earlier in the morning.'),"
+    "('ln076', 'sc013', 5, 'And... the sun stood where it was earlier in the morning.'),"
+    "('ln077', 'sc014', 1, 'The wristwatch''s hour hand pointed to seven.'),"
+    "('ln078', 'sc014', 2, 'An hour before my impending judgment.'),"
+    "('ln079', 'sc014', 3, 'Was this a sign by the universe, telling me I should follow through with my responsibilities?'),"
+    "('ln080', 'sc014', 4, '\"........\"'),"
+    "('ln081', 'sc014', 5, '\"Nah, I''m not going.\"'),"
+    "('ln082', 'sc014', 6, 'END'),"
+    "('ln083', 'sc015', 1, '??'),"
+    "('ln084', 'sc015', 2, 'Instead of the white and gray hallway I expected...'),"
+    "('ln085', 'sc015', 3, '\"What is this supposed to be...\"'),"
+    "('ln086', 'sc015', 4, 'Wooden tables and benches, enough for a dozen person.'),"
+    "('ln087', 'sc015', 5, 'On each brightly painted wall was a unit of fan.'),"
+    "('ln088', 'sc015', 6, 'A cafe?'),"
+    "('ln089', 'sc016', 1, 'I was greeted by another part of the room.'),"
+    "('ln090', 'sc016', 2, '......'),"
+    "('ln091', 'sc016', 3, 'It seemed like the building heard about my main complaints.'),"
+    "('ln092', 'sc016', 4, 'Indeed, this place now looked like a fully fledged cafe!'),"
+    "('ln093', 'sc016', 5, 'Aside from the lack of humans, of course.'),"
+    "('ln094', 'sc016', 6, 'I''m fine with that. Don''t do anything about that, please.'),"
+    "('ln095', 'sc017', 1, 'The toilet didn''t look as pristine as the hallway at entrance.'),"
+    "('ln096', 'sc017', 2, 'Nor did it fits the cafe I was just in.'),"
+    "('ln097', 'sc017', 3, 'The water was on, that''s nice.'),"
+    "('ln098', 'sc018', 1, 'It seemed that the cafe was what''s on the upstairs.'),"
+    "('ln099', 'sc018', 2, 'Though it surely didn''t look like it when I peeked from below....'),"
+    "('ln100', 'sc018', 3, 'Then I heard a click from the direction of the front door.'),"
+    "('ln101', 'sc019', 1, '.....'),"
+    "('ln102', 'sc019', 2, 'What..?'),"
+    "('ln103', 'sc019', 3, 'Where.. how did I even got here?'),"
+    "('ln104', 'sc019', 4, 'The order of events didn''t make sense.'),"
+    "('ln105', 'sc019', 5, 'There wasn''t even a scene of the the entrance! You can''t just drop me here out of nowhere!'),"
+    "('ln106', 'sc019', 6, 'Am I even in my neighborhood? Whose chicken is this?'),"
+    "('ln107', 'sc019', 7, 'END'),"
+    "('ln108', 'sc020', 1, 'And once more, I was transported to an entirely different room.'),"
+    "('ln109', 'sc020', 2, 'Even if the story is short, that doesn''t mean you can just do the same thing over and over...'),"
+    "('ln110', 'sc020', 3, 'But this one room was truly different from all previous rooms.'),"
+    "('ln111', 'sc020', 4, 'Because there was a window.'),"
+    "('ln112', 'sc020', 5, 'And from it was sunlight that carried with it warmth.'),"
+    "('ln113', 'sc020', 6, 'During the entirety of this short voyage of mine, I was bathed only in fluorescent lights.'),"
+    "('ln114', 'sc021', 1, 'The blowing wind grazed my skin.'),"
+    "('ln115', 'sc021', 2, 'Where this tale of mine is going, huh?'),"
+    "('ln116', 'sc021', 3, 'I wonder too.'),"
+    "('ln117', 'sc021', 4, 'END'),"
+    "('ln118', 'sc022', 1, 'With quiet relief, I walked towards the black metal door.'),"
+    "('ln119', 'sc022', 2, '\"That was quite the journey,\" I thought.'),"
+    "('ln120', 'sc023', 1, '.......'),"
+    "('ln121', 'sc023', 2, '\"Greetings,\" purred the cat.'),"
+    "('ln122', 'sc023', 3, 'This isn''t right, there must be some kind of continuation error...'),"
+    "('ln123', 'sc023', 4, 'How did I went from a room to the outdoors all of a sudden?'),"
+    "('ln124', 'sc023', 5, '\"Indeed, such things must be confusing for thee. I assure thee, it surely is not due to the writer not knowing whereth to bring this tale of yours.\"'),"
+    "('ln125', 'sc023', 6, '\"Is that so...\"'),"
+    "('ln126', 'sc024', 1, '\"Then simply take a step back.\"'),"
+    "('ln127', 'sc024', 2, '\"Huh?\"'),"
+    "('ln128', 'sc024', 3, '\"Or thou can starteth over. Or thou can be wise and take a step forward, and forget all about this short tale of thee.\"'),"
+    "('ln129', 'sc024', 4, '\"Thy fate is in thy own hands.\"'),"
+    "('ln130', 'sc024', 5, 'END'),"
+    "('ln131', 'sc025', 1, '\"...\"'),"
+    "('ln132', 'sc025', 2, '\"Is that so?\" it meowed.'),"
+    "('ln133', 'sc025', 3, '\"Uh...\"'),"
+    "('ln134', 'sc025', 4, '\"That''s alright,\" it purred.'),"
+    "('ln135', 'sc025', 5, 'END'),"
+    "('ln136', 'sc026', 1, 'I woke up under a sky adorned in dark grey clouds.'),"
+    "('ln137', 'sc026', 2, 'Chirps and caws of birds gliding above the trees, I assumed to escape the coming storm.'),"
+    "('ln138', 'sc026', 3, 'I... was laying on a familiar empty plot.'),"
+    "('ln139', 'sc026', 4, 'My mountain bike laid on the ground near me.'),"
+    "('ln140', 'sc026', 5, 'The hour hand of my wristwatch pointed at nine.'),"
+    "('ln141', 'sc026', 6, '...what was I doing?'),"
+    "('ln142', 'sc026', 7, 'It felt like I just went through hell, even though I had successfully ditched my judgment.'),"
+    "('ln143', 'sc026', 8, '.....'),"
+    "('ln144', 'sc026', 9, 'Raindrops fell onto me.'),"
+    "('ln145', 'sc026', 10, 'END')";
 
-    insertData(directory, "Scene", insert_scene_test);
-    insertData(directory, "Line", insert_line_test);
-    insertData(directory, "Choice", insert_choice_test);
+// --- CHOICE TABLE ---
+std::string insert_choice = 
+    "('chc001', 'sc000', 'sc001', 'And I couldn''t be happier.'),"
+    "('chc002', 'sc001', 'sc002', 'Out of curiosity, I stepped into the entrance.'),"
+    "('chc003', 'sc001', 'sc003', 'Out of uncertainty, I pedaled away with haste.'),"
+    "('chc004', 'sc002', 'sc004', 'Despite knowing better, I entered through the front door.'),"
+    "('chc005', 'sc002', 'sc008', 'Knowing better, I got out of the place.'),"
+    "('chc006', 'sc003', 'sc024', '\"Honestly, not really...\"'),"
+    "('chc007', 'sc003', 'sc025', '\"Yeah, I have a ton of questions...\"'),"
+    "('chc008', 'sc004', 'sc005', 'An empty chair stood at the end of the hallway.'),"
+    "('chc009', 'sc005', 'sc006', 'I chose to open the door to my left.'),"
+    "('chc010', 'sc005', 'sc007', 'I chose to go upstairs.'),"
+    "('chc011', 'sc006', 'sc015', 'But what greeted me when I opened the door was...'),"
+    "('chc012', 'sc007', 'sc009', '....'),"
+    "('chc013', 'sc009', 'sc010', 'I turned back down.'),"
+    "('chc014', 'sc009', 'sc011', 'I.. kept on going up.'),"
+    "('chc015', 'sc010', 'sc012', 'So I went down.'),"
+    "('chc016', 'sc011', 'sc026', 'Until everything went dark.'),"
+    "('chc017', 'sc012', 'sc022', 'Did the door unlock!?'),"
+    "('chc018', 'sc013', 'sc014', '...'),"
+    "('chc019', 'sc015', 'sc016', 'I turned back again, and instead of a door.'),"
+    "('chc020', 'sc016', 'sc017', 'I checked the toilet'),"
+    "('chc021', 'sc016', 'sc018', 'I went downstairs'),"
+    "('chc022', 'sc017', 'sc020', 'There was nothing else of note, so I left the bathroom.'),"
+    "('chc023', 'sc018', 'sc019', 'Did the door unlocked itself?'),"
+    "('chc024', 'sc020', 'sc023', 'So that''s nice.'),"
+    "('chc025', 'sc022', 'sc013', 'And I stepped out the doorway.'),"
+    "('chc026', 'sc023', 'sc021', '...');";
+
+    insertData(directory, "Scene", insert_scene);
+    insertData(directory, "Line", insert_line);
+    insertData(directory, "Choice", insert_choice);
     return 0;
 }
 
 // used one time to initialize tables (hopefully)
-static int createTable_VN(const char* directory)
+int createTable_VN(const char* directory)
 {
     std::string create_player, create_scene, create_line, create_save, create_choice;
-
-    create_player = "CREATE TABLE IF NOT EXISTS Player("
-                    "id_player VARCHAR(8) NOT NULL PRIMARY KEY,"
-                    "name VARCHAR(30),"
-                    "created_at DATETIME);";
 
     create_scene  = "CREATE TABLE IF NOT EXISTS Scene("
                     "id_scene VARCHAR(8) NOT NULL PRIMARY KEY,"
@@ -278,17 +518,23 @@ static int createTable_VN(const char* directory)
     create_line   = "CREATE TABLE IF NOT EXISTS Line("
                     "id_line VARCHAR(8) NOT NULL PRIMARY KEY,"
                     "id_scene VARCHAR(8),"
-                    "line_order INT(4),"
                     "body_text TEXT ,"
+                    "line_order INT(4),"
                     "FOREIGN KEY (id_scene) REFERENCES Scene(id_scene));";
 
-    create_save   = "CREATE TABLE IF NOT EXISTS Player_Save("
+    create_save   = "CREATE TABLE IF NOT EXISTS PlayerSave("
                     "id_save VARCHAR(8) NOT NULL PRIMARY KEY,"
-                    "id_player VARCHAR(8),"
+                    "name VARCHAR(30),"
                     "id_scene VARCHAR(8),"
-                    "created_at DATETIME,"
-                    "FOREIGN KEY (id_player) REFERENCES Player(id_player),"
                     "FOREIGN KEY (id_scene) REFERENCES Scene(id_scene));";
+
+    // create_save   = "CREATE TABLE IF NOT EXISTS Player_Save("
+    //                 "id_save VARCHAR(8) NOT NULL PRIMARY KEY,"
+    //                 "id_player VARCHAR(8),"
+    //                 "id_scene VARCHAR(8),"
+    //                 "created_at DATETIME,"
+    //                 "FOREIGN KEY (id_player) REFERENCES Player(id_player),"
+    //                 "FOREIGN KEY (id_scene) REFERENCES Scene(id_scene));";
                     
     create_choice = "CREATE TABLE IF NOT EXISTS Choice("
                     "id_choice VARCHAR(8) NOT NULL PRIMARY KEY,"
@@ -298,7 +544,7 @@ static int createTable_VN(const char* directory)
                     "FOREIGN KEY (id_current_scene) REFERENCES Scene(id_scene),"
                     "FOREIGN KEY (id_next_scene) REFERENCES Scene(id_scene));";
 
-    createTable(directory, create_player);
+    // createTable(directory, create_player);
     createTable(directory, create_scene);
     createTable(directory, create_line);
     createTable(directory, create_save);
@@ -306,3 +552,5 @@ static int createTable_VN(const char* directory)
 
     return 0;
 }
+
+} // namespace database
