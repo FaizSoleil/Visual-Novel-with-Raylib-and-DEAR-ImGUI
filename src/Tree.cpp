@@ -26,7 +26,7 @@ namespace dsa
 
             for (const auto& databaseLine : databaseLines) //Get lines that belongs to a specific node
             {
-                if (databaseLine.id == databaseScene.id) {
+                if (databaseLine.idScene == databaseScene.id) {
                     tempVectorLines.push_back(databaseLine);
                 } else continue;
             }
@@ -42,7 +42,7 @@ namespace dsa
 
             for (const auto& databaseChoice : databaseChoices) //Get choices that belongs to a specific node
             {
-                if (databaseChoice.id == databaseScene.id) {
+                if (databaseChoice.idCurrentScene == databaseScene.id) {
                     tempVectorChoices.push_back(databaseChoice);
                 } else continue;
             }
