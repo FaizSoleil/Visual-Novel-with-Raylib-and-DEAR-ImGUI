@@ -247,7 +247,7 @@ static int db_truncate(const char* directory, std::string table)
 // ------------------- don't mind these --------------------
 
 // used one time to initialize test tables
-static int insertData_VN_test(const char* directory)
+int insertData_VN(const char* directory)
 {
     std::string insert_scene_test, insert_line_test, insert_choice_test;
     
@@ -470,7 +470,7 @@ std::string insert_choice =
 }
 
 // used one time to initialize tables (hopefully)
-static int createTable_VN(const char* directory)
+int createTable_VN(const char* directory)
 {
     std::string create_player, create_scene, create_line, create_save, create_choice;
 

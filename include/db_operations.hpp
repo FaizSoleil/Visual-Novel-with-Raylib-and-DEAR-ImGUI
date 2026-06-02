@@ -17,6 +17,9 @@ namespace database {
     std::vector<TableChoice>     getChoices(const char* dir, std::string where = "");
     std::vector<TablePlayerSave> getPlayerSave(const char* dir, std::string where = "");
     int db_count(const char* directory, std::string table, std::string where_clause = "");
+
+    int insertData_VN(const char* directory);
+    int createTable_VN(const char* directory);
 }
 
 #endif
