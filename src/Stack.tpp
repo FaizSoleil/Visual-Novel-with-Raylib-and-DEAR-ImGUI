@@ -24,6 +24,39 @@ namespace dsa
     }
 
     template <typename Data>
+    Stack<Data>::Stack(const Stack& other) {
+        first = nullptr;
+        last = nullptr;
+
+        PtrDoublyNode<Data> currentTemp = other.first;
+
+        while(currentTemp != nullptr)
+        {
+            push(currentTemp->getValue());
+            currentTemp = currentTemp->getNext();
+        }
+    }
+
+    template<typename Data>
+    Stack<Data>& Stack<Data>::operator=(const Stack& other)
+    {
+        if (this == &other) return *this; //self assignment check
+
+        while (!isEmpty()) //empty current queue
+            pop();
+
+        auto current = other.first;
+
+        while (current != nullptr)
+        {
+            push(current->getValue());
+            current = current->getNext();
+        }
+
+        return *this; // this is a pointer to the current object, which is the one being assigned. q2 = q1. this == &q2, other == &q1
+    }
+
+    template <typename Data>
     bool Stack<Data>::isEmpty() const {
         return (first == nullptr);
     }

@@ -1,5 +1,5 @@
-#ifndef QUEUE_TPP
-#define QUEUE_TPP
+#ifndef QUEUE_TPP //this definition can be named anything really
+#define QUEUE_TPP //Also, the .tpp extension can be modify to anything u bloody want.
 
 #ifdef __INTELLISENSE__
 #include "../include/Queue.hpp"
@@ -21,6 +21,39 @@ namespace dsa
             delete pCurrent;
             pCurrent = nextNode;
         }
+    }
+
+    template <typename Data>
+    Queue<Data>::Queue(const Queue& other) {
+        first = nullptr;
+        last = nullptr;
+
+        PtrDoublyNode<Data> currentTemp = other.first;
+
+        while(currentTemp != nullptr)
+        {
+            enqueue(currentTemp->getValue());
+            currentTemp = currentTemp->getNext();
+        }
+    }
+
+    template<typename Data>
+    Queue<Data>& Queue<Data>::operator=(const Queue& other)
+    {
+        if (this == &other) return *this; //self assignment check
+
+        while (!isEmpty()) //empty current queue
+            dequeue();
+
+        auto current = other.first;
+
+        while (current != nullptr)
+        {
+            enqueue(current->getValue());
+            current = current->getNext();
+        }
+
+        return *this; // this is a pointer to the current object, which is the one being assigned.
     }
 
     template <typename Data>
