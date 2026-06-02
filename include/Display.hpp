@@ -12,7 +12,7 @@ enum class InGameMenuAction { NONE, SAVE, LOAD, HISTORY, QUIT };
 enum class NameEntryAction  { NONE, CONFIRM };
 enum class LoadMenuAction   { NONE, LOAD, BACK };
 enum class QuitConfirmAction{ NONE, CONFIRM, CANCEL };
-enum class HistoryMenuAction { NONE, BACK };
+enum class HistoryMenuAction{ NONE, BACK };
 
 
 

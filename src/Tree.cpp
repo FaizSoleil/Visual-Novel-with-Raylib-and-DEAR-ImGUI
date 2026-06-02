@@ -1,6 +1,3 @@
-#ifndef TREE_CPP
-#define TREE_CPP
-
 #include "../include/Tree.hpp"
 #include <algorithm>
 using global::TableScene;
@@ -9,6 +6,34 @@ using global::TableChoice;
 
 namespace dsa
 {
+    PtrTreeNode Tree::setAbsoluteRoot(const std::vector<PtrTreeNode>& vectorHelper) {
+        for (const auto& node : vectorHelper)
+        {
+            if (node->getSceneID() != "sc000") continue;
+            return node;
+        }
+
+        std::cerr << "setAbsoluteRoot() error: should not reach this state" << std::endl;
+        return nullptr;
+    }
+
+    Tree::Tree(const std::vector<PtrTreeNode>& vectorHelper) : absoluteRoot_(setAbsoluteRoot(vectorHelper)) {
+        std::vector<PtrTreeNode> vectorHelperConnect = vectorHelper;
+
+        rootTraverse_ = absoluteRoot_;
+        for (const auto& node : vectorHelperConnect)
+        {
+            node->connectChoiceNextScenePtr(vectorHelperConnect);
+        }
+    }
+
+
+    Tree::~Tree() {
+        std::vector<PtrTreeNode> deleter = getAllNodes(rootTraverse_);
+
+        Tree::destructVectorHelper(deleter);
+    }
+
     std::vector<PtrTreeNode> Tree::constructVectorHelper() {
         std::vector<PtrTreeNode> vectorHelper;
         std::vector<TableScene> databaseScenes;
@@ -67,8 +92,10 @@ namespace dsa
         };
 
         std::vector<PtrTreeNode> vectorHelper;
+        std::vector<PtrTreeNode> vectorCollector;
         
         vectorHelper.push_back(absoluteRoot);
+        vectorCollector.push_back(absoluteRoot);
 
         while (!vectorHelper.empty())
         {
@@ -76,15 +103,26 @@ namespace dsa
             std::vector<dsa::Choice> vectorChoiceHelper = curr->getChoiceVector();
             vectorHelper.pop_back();
 
+            bool alreadyStored = 0;
+
             for (dsa::Choice child : vectorChoiceHelper)
             {
-                if (child.nextScenePtr != nullptr) {
-                    vectorHelper.push_back(child.nextScenePtr);
+                if (child.nextScenePtr == nullptr) continue;
+
+                for (PtrTreeNode storedNode : vectorCollector)
+                {
+                    if (child.choice.idNextScene == storedNode->getSceneID())
+                    {
+                        alreadyStored = 1;
+                        break;
+                    }
                 }
+                if (alreadyStored) continue;
+                vectorCollector.push_back(child.nextScenePtr);
+                vectorHelper.push_back(child.nextScenePtr);
             }
         }
-
-        return vectorHelper;
+        return vectorCollector;
     }
 
     void Tree::destructVectorHelper(std::vector<PtrTreeNode>& vectorHelper) {
@@ -94,58 +132,28 @@ namespace dsa
         }
     }
 
-    PtrTreeNode Tree::setAbsoluteRoot(const std::vector<PtrTreeNode>& vectorHelper) {
-        for (const auto& node : vectorHelper)
-        {
-            if (node->getSceneID() != "sc000") continue;
-            return node;
-        }
-
-        std::cerr << "setAbsoluteRoot() error: should not reach this state" << std::endl;
-        return nullptr;
-    }
-
-    Tree::Tree(const std::vector<PtrTreeNode>& vectorHelper) : absoluteRoot(setAbsoluteRoot(vectorHelper)) {
-        rootTraverse = absoluteRoot;
-        for (const auto& node : vectorHelper)
-        {
-            node->connectChoiceNextScenePtr(const_cast<std::vector<PtrTreeNode>&>(vectorHelper));
-        }
-    }
-
-
-    Tree::~Tree() {
-        if (rootTraverse == nullptr) return;
-
-        std::vector<PtrTreeNode> deleter = getAllNodes(rootTraverse);
-
-        Tree::destructVectorHelper(deleter);
-    }
-
     void Tree::goToChild(std::string& targetIdNextScene){
-        stackHistory.push(rootTraverse);
+        stackHistory_.push(rootTraverse_);
 
-        for (const auto& rootChoices : rootTraverse->getChoiceVector())
+        for (const auto& rootChoices : rootTraverse_->getChoiceVector())
         {
             if (rootChoices.choice.idNextScene == targetIdNextScene)
             {
-                rootTraverse = rootChoices.nextScenePtr; 
+                rootTraverse_ = rootChoices.nextScenePtr; 
                 return;
             }
         }
     }
 
     void Tree::backTrack(){
-        rootTraverse = stackHistory.peek();
-        stackHistory.pop();
+        rootTraverse_ = stackHistory_.peek();
+        stackHistory_.pop();
     };
 
-    PtrTreeNode Tree::getTreeNode() const {return rootTraverse;}
+    PtrTreeNode Tree::getTreeNode() const {return rootTraverse_;}
 
 
     void Tree::goBackToAbsoluteRoot(){
-        rootTraverse = absoluteRoot;
+        rootTraverse_ = absoluteRoot_;
     }
 }
-
-#endif

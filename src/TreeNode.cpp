@@ -1,6 +1,3 @@
-#ifndef TREE_NODE_TPP
-#define TREE_NODE_TPP
-
 #include "../include/TreeNode.hpp"
 using global::TableScene;
 using global::TableLine;
@@ -8,22 +5,24 @@ using global::TableChoice;
 
 namespace dsa 
 {
-    void TreeNode::setScene(const TableScene newScene) {sceneMetadata = newScene;}
-    TableScene TreeNode::getScene() const {return sceneMetadata;}
-    void TreeNode::setSceneID(const std::string newID) {sceneMetadata.id = newID;}
-    void TreeNode::setImageFilePath(const std::string newFilepath) {sceneMetadata.imageFilepath = newFilepath;}
-    void TreeNode::setTitle(const std::string newTitle) {sceneMetadata.title = newTitle;}
-    std::string TreeNode::getSceneID() const {return sceneMetadata.id;}
-    std::string TreeNode::getImageFilePath() const {return sceneMetadata.imageFilepath;}
-    std::string TreeNode::getTitle() const {return sceneMetadata.title;}
-    void TreeNode::enqueueDialogue(const TableLine newDialogue) {dialogueLines.enqueue(newDialogue);}
-    void TreeNode::dequeueDialogue() {dialogueLines.dequeue();}
-    TableLine TreeNode::getDialogueLine() const {return dialogueLines.peek();}
-    void TreeNode::addChoice(const dsa::Choice& choice) {choicesVector.push_back(choice);}
-    void TreeNode::popChoice() {choicesVector.pop_back();}
+    TreeNode::~TreeNode() {
+    }
+    void TreeNode::setScene(const TableScene newScene) {sceneMetadata_ = newScene;}
+    TableScene TreeNode::getScene() const {return sceneMetadata_;}
+    void TreeNode::setSceneID(const std::string newID) {sceneMetadata_.id = newID;}
+    void TreeNode::setImageFilePath(const std::string newFilepath) {sceneMetadata_.imageFilepath = newFilepath;}
+    void TreeNode::setTitle(const std::string newTitle) {sceneMetadata_.title = newTitle;}
+    std::string TreeNode::getSceneID() const {return sceneMetadata_.id;}
+    std::string TreeNode::getImageFilePath() const {return sceneMetadata_.imageFilepath;}
+    std::string TreeNode::getTitle() const {return sceneMetadata_.title;}
+    void TreeNode::enqueueDialogue(const TableLine newDialogue) {dialogueLines_.enqueue(newDialogue);}
+    void TreeNode::dequeueDialogue() {dialogueLines_.dequeue();}
+    TableLine TreeNode::getDialogueLine() const {return dialogueLines_.peek();}
+    void TreeNode::addChoice(const dsa::Choice& choice) {choicesVector_.push_back(choice);}
+    void TreeNode::popChoice() {choicesVector_.pop_back();}
     void TreeNode::connectChoiceNextScenePtr(std::vector<TreeNode*>& vectorNodeLookupTable) 
     {
-        for (auto& fromChoices: choicesVector)
+        for (auto& fromChoices: choicesVector_)
         {
             for (const auto& toNodePtr: vectorNodeLookupTable)
             {
@@ -35,10 +34,6 @@ namespace dsa
         }
     }
 
-    dsa::Queue<TableLine> TreeNode::getDialogueQueue() {return dialogueLines;}
-    std::vector<dsa::Choice> TreeNode::getChoiceVector() {return choicesVector;}
-
-
+    dsa::Queue<TableLine> TreeNode::getDialogueQueue() {return dialogueLines_;}
+    std::vector<dsa::Choice> TreeNode::getChoiceVector() {return choicesVector_;}
 }
-
-#endif
