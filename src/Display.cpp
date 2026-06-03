@@ -46,7 +46,7 @@ MainMenuAction DrawMainMenu(int w, int h, bool has_save)
 
         const float win_w = 340.0f;
         const float win_h = has_save ? 220.0f : 180.0f;
-        DrawText("INTO THE DEPTHS OF T-HOUSE", w / 15.0f, h * 0.5f - 200.0f, 70, BLACK);
+        // DrawText("INTO THE DEPTHS OF T-HOUSE", w / 15.0f, h * 0.5f - 200.0f, 70, BLACK);
         ImGui::SetNextWindowPos ({ (w - win_w) * 0.5f, (h - win_h) * 0.5f }, ImGuiCond_Always);
         ImGui::SetNextWindowSize({ win_w, win_h }, ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(1.0f);
