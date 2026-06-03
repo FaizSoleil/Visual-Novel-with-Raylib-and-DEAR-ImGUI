@@ -215,12 +215,38 @@ bool DrawCredits(int w, int h)
         return IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsKeyPressed(KEY_SPACE);
 }
 
+// function for typewriter effect in drawdialoguebox
+void TickTypewriter(TypewriterState& tw, const std::string& full_text, float delta_time, float chars_per_sec)
+{
+        if (tw.finished) return;
+
+        tw.elapsed    += delta_time;
+        tw.chars_shown = (int)(tw.elapsed * chars_per_sec);
+
+        if (tw.chars_shown >= (int)full_text.size()) {
+                tw.chars_shown = (int)full_text.size();
+                tw.finished    = true;
+        }
+}
+
 // accursed dialogue box
 bool DrawDialogueBox(const std::string& line_text,
                      const std::vector<dsa::Choice>& choices,
                      int w, int h,
                      int* choice_index_out, bool show_choices)
 {
+        static TypewriterState  tw;
+        static std::string      last_line;
+
+        if (line_text != last_line)
+        {
+                last_line = line_text;
+                tw.Reset();
+        }
+
+        TickTypewriter(tw, line_text, GetFrameTime());
+        const std::string visible = line_text.substr(0, tw.chars_shown);
+
         const float box_h = 200.0f;
         const float pad_x = 40.0f;
         const float box_y = (float)h - box_h - 20.0f;
@@ -249,7 +275,7 @@ bool DrawDialogueBox(const std::string& line_text,
 
         ImGui::PushStyleColor(ImGuiCol_Text, { 1.0f, 1.0f, 1.0f, 1.0f });
         ImGui::SetWindowFontScale(1.25f);
-        ImGui::TextWrapped("%s", line_text.c_str());
+        ImGui::TextWrapped("%s", visible.c_str());
         ImGui::SetWindowFontScale(1.0f);
         ImGui::PopStyleColor();
 
@@ -257,7 +283,7 @@ bool DrawDialogueBox(const std::string& line_text,
         ImGui::Separator();
         ImGui::Spacing();
 
-        if (show_choices)
+        if (show_choices && tw.finished)
         {
                 for (int i = 0; i < (int)choices.size(); i++)
                 {
@@ -268,10 +294,18 @@ bool DrawDialogueBox(const std::string& line_text,
                         }
                 }
         }
+        else if (!tw.finished)
+        {
+                if (ImGui::InvisibleButton("##advance", { box_w - 56.0f, 32.0f }))
+                {
+                        tw.chars_shown = (int)line_text.size();
+                        tw.finished    = true;
+                }
+        }
         else
         {
-            if (ImGui::InvisibleButton("##advance", { box_w - 56.0f, 32.0f }))
-                    advanced = true;
+                if (ImGui::InvisibleButton("##advance", { box_w - 56.0f, 32.0f }))
+                        advanced = true;
         }
 
         ImGui::End();

@@ -14,8 +14,6 @@ enum class LoadMenuAction   { NONE, LOAD, BACK };
 enum class QuitConfirmAction{ NONE, CONFIRM, CANCEL };
 enum class HistoryMenuAction{ NONE, BACK };
 
-
-
 extern Texture2D current_bg;
 
 void DrawBackground(int w, int h);
@@ -39,6 +37,17 @@ LoadMenuAction DrawLoadMenu(int w, int h,
 
 HistoryMenuAction DrawHistoryMenu(int w, int h,
                                   const dsa::Stack<std::string>& history_stack);
+
+// // for typewriter effect in dialgoue box
+struct TypewriterState {
+        float elapsed     = 0.0f;
+        int   chars_shown = 0;
+        bool  finished    = false;
+
+        void Reset() { elapsed = 0.0f; chars_shown = 0; finished = false; }
+};
+
+void TickTypewriter(TypewriterState& tw, const std::string& full_text, float delta_time, float chars_per_sec = 50.0f);
 
 }
 
