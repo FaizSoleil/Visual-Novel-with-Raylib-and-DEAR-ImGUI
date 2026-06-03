@@ -403,8 +403,8 @@ LoadMenuAction DrawLoadMenu(int w, int h,
                 const float load_btn_w = avail_w - delete_w - spacing;
 
                 char label[128];
-                snprintf(label, sizeof(label), " %s ",
-                        saves[i].player_name.c_str());
+                snprintf(label, sizeof(label), " %s in %s",
+                        saves[i].player_name.c_str(), saves[i].id_scene.c_str());
 
                 if (ImGui::Button(label, { load_btn_w, 34.0f }))
                 {

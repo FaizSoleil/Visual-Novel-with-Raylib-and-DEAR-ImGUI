@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <chrono>
 #include "raylib.h"
 #include "rlImGui.h"
 #include "imgui.h"
@@ -177,6 +178,9 @@ static void handleNameEntry(AppState& app_state, dsa::Tree* scene_tree,
         return;
 
     player_save.player_name = name_buffer;
+    player_save.id          = player_save.player_name + "_" +
+                              std::to_string(std::chrono::system_clock::now().time_since_epoch().count());
+
     active_scene            = scene_tree->getTreeNode();
     player_save.id_scene    = active_scene ? active_scene->getSceneID() : "";
 
@@ -241,11 +245,11 @@ static void handleInGameOverlay(AppState& app_state, bool& show_quit_confirm,
                 bool found = false;
                 for (auto& s : saves)
                 {
-                        if (s.player_name == player_save.player_name)
+                        if (s.id == player_save.id)
                         {
-                                s     = player_save;
-                                found = true;
-                                break;
+                            s     = player_save;
+                            found = true;
+                            break;
                         }
                 }
                 if (!found)
