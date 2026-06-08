@@ -91,6 +91,37 @@ int savePlayerData(const char* dir, const std::vector<TablePlayerSave>& saves)
     return 0;
 }
 
+// Update a single save slot by id. Uses INSERT OR REPLACE so it also works
+// as an upsert — if the row doesn't exist yet it creates it.
+int updatePlayerSave(const char* dir, const global::TablePlayerSave& save)
+{
+    sqlite3* DB;
+    sqlite3_stmt* stmt = nullptr;
+
+    if (openDatabase(dir, &DB) != SQLITE_OK)
+        return -1;
+
+    std::string query = "INSERT OR REPLACE INTO PlayerSave (id_save, name, id_scene) VALUES (?, ?, ?);";
+
+    if (sqlite3_prepare_v2(DB, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK)
+    {
+        std::cerr << "Error prepare updatePlayerSave: " << sqlite3_errmsg(DB) << "\n";
+        sqlite3_close(DB);
+        return -1;
+    }
+
+    sqlite3_bind_text(stmt, 1, save.id.c_str(),           -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 2, save.player_name.c_str(),  -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 3, save.id_scene.c_str(),     -1, SQLITE_TRANSIENT);
+
+    int status = sqlite3_step(stmt);
+    if (status != SQLITE_DONE)
+        std::cerr << "Error step updatePlayerSave: " << sqlite3_errmsg(DB) << "\n";
+
+    sqlite3_finalize(stmt);
+    sqlite3_close(DB);
+    return (status == SQLITE_DONE) ? 0 : -1;
+}
 
 // Return amount of rows in a table. where_clause parameter can be left empty to select all rows. 
 // where_clause should follow SQL format eg. SELECT * FROM table WHERE [[id < 3]] <-- this is where_clause

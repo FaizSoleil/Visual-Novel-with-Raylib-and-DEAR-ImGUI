@@ -12,6 +12,7 @@
 #include "../include/Stack.hpp"
 #include "../include/Queue.hpp"
 #include "../include/Tree.hpp"
+#include "../include/db_operations.hpp"
 
 using namespace Display;
 
@@ -255,6 +256,8 @@ static void handleInGameOverlay(AppState& app_state, bool& show_quit_confirm,
                 if (!found)
                         saves.push_back(player_save);
 
+                database::updatePlayerSave("assets/databases/visual_novel_DB.db", player_save);
+                
                 has_save = true;
         }
         else if (ig_action == InGameMenuAction::LOAD)
